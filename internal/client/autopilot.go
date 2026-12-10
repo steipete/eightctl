@@ -14,9 +14,9 @@ func (a *AutopilotActions) Details(ctx context.Context) (any, error) {
 	if err := a.c.requireUser(ctx); err != nil {
 		return nil, err
 	}
-	path := fmt.Sprintf("/users/%s/autopilotDetails", a.c.UserID)
+	u := fmt.Sprintf("%s/users/%s/autopilotDetails", appAPIBaseURL, a.c.UserID)
 	var res any
-	err := a.c.do(ctx, http.MethodGet, path, nil, nil, &res)
+	err := a.c.doURL(ctx, http.MethodGet, u, nil, &res)
 	return res, err
 }
 
@@ -24,9 +24,9 @@ func (a *AutopilotActions) History(ctx context.Context) (any, error) {
 	if err := a.c.requireUser(ctx); err != nil {
 		return nil, err
 	}
-	path := fmt.Sprintf("/users/%s/autopilot-history", a.c.UserID)
+	u := fmt.Sprintf("%s/users/%s/autopilot-history", appAPIBaseURL, a.c.UserID)
 	var res any
-	err := a.c.do(ctx, http.MethodGet, path, nil, nil, &res)
+	err := a.c.doURL(ctx, http.MethodGet, u, nil, &res)
 	return res, err
 }
 
