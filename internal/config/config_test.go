@@ -158,6 +158,9 @@ func TestWarnInsecurePerms(t *testing.T) {
 	if err := os.WriteFile(path, []byte("email: x"), 0o644); err != nil {
 		t.Fatalf("write config: %v", err)
 	}
+	if err := os.Chmod(path, 0o644); err != nil {
+		t.Fatalf("chmod: %v", err)
+	}
 	if err := WarnInsecurePerms(path); err == nil {
 		t.Fatalf("expected insecure permission warning")
 	}

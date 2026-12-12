@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"time"
 )
 
 type TempModes struct{ c *Client }
@@ -41,20 +42,29 @@ func (t *TempModes) HotFlashStatus(ctx context.Context, out any) error {
 	return t.simpleGet(ctx, "/temperature/hot-flash-mode", out)
 }
 
-// Temp events history
+// Temp events history (served by app-api.8slp.net; requires ISO-8601 timestamps).
 func (t *TempModes) TempEvents(ctx context.Context, from, to string, out any) error {
 	if err := t.c.requireUser(ctx); err != nil {
 		return err
 	}
 	q := url.Values{}
 	if from != "" {
+		if _, err := time.Parse(time.DateOnly, from); err == nil {
+			from += "T00:00:00Z"
+		}
 		q.Set("from", from)
 	}
 	if to != "" {
+		if _, err := time.Parse(time.DateOnly, to); err == nil {
+			to += "T23:59:59Z"
+		}
 		q.Set("to", to)
 	}
-	path := fmt.Sprintf("/users/%s/temp-events", t.c.UserID)
-	return t.c.do(ctx, http.MethodGet, path, q, nil, out)
+	u := fmt.Sprintf("%s/users/%s/temp-events", appAPIBaseURL, t.c.UserID)
+	if enc := q.Encode(); enc != "" {
+		u += "?" + enc
+	}
+	return t.c.doURL(ctx, http.MethodGet, u, nil, out)
 }
 
 func (t *TempModes) simplePost(ctx context.Context, suffix string) error {
