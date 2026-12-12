@@ -47,7 +47,7 @@ jobs:
       contents: write
       pull-requests: write
       statuses: read
-    uses: openclaw/release-workflows/.github/workflows/release-go-cli.yml@9d81ab3d2877f9900ef787e6dbcf4d9af96eb013 # v1.12.1
+    uses: openclaw/release-workflows/.github/workflows/release-go-cli.yml@3d296413fccd7057b236af5f6c3d39fa88526ebe # v1.13.1
     with:
       version: ${{ inputs.version }}
       dry-run: ${{ inputs.dry_run }}

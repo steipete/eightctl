@@ -5,10 +5,8 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
-	"regexp"
+	"time"
 )
-
-var ymdPattern = regexp.MustCompile(`^\d{4}-\d{2}-\d{2}$`)
 
 type TempModes struct{ c *Client }
 
@@ -51,13 +49,13 @@ func (t *TempModes) TempEvents(ctx context.Context, from, to string, out any) er
 	}
 	q := url.Values{}
 	if from != "" {
-		if ymdPattern.MatchString(from) {
+		if _, err := time.Parse(time.DateOnly, from); err == nil {
 			from += "T00:00:00Z"
 		}
 		q.Set("from", from)
 	}
 	if to != "" {
-		if ymdPattern.MatchString(to) {
+		if _, err := time.Parse(time.DateOnly, to); err == nil {
 			to += "T23:59:59Z"
 		}
 		q.Set("to", to)

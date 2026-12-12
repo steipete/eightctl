@@ -101,8 +101,8 @@ var tempEventsCmd = &cobra.Command{Use: "events", RunE: func(cmd *cobra.Command,
 func init() {
 	tempNapCmd.AddCommand(tempNapOnCmd, tempNapOffCmd, tempNapExtendCmd, tempNapStatusCmd)
 	tempHotCmd.AddCommand(tempHotOnCmd, tempHotOffCmd, tempHotStatusCmd)
-	tempEventsCmd.Flags().String("from", "", "from date (YYYY-MM-DD)")
-	tempEventsCmd.Flags().String("to", "", "to date (YYYY-MM-DD)")
+	tempEventsCmd.Flags().String("from", "", "from date (YYYY-MM-DD UTC) or RFC3339 timestamp")
+	tempEventsCmd.Flags().String("to", "", "to date (YYYY-MM-DD UTC) or RFC3339 timestamp")
 
 	tempModeCmd.AddCommand(tempNapCmd, tempHotCmd, tempEventsCmd)
 }
