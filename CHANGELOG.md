@@ -6,6 +6,8 @@ The first tagged release is 0.2.0; the 0.1.0 section reconstructs earlier projec
 
 ## Unreleased
 
+- Update terminal rendering, configuration and keyring dependencies, pnpm, and CI tooling while keeping the Go 1.26.7 minimum.
+
 - Route temperature events and Autopilot details/history through the app API; normalize date-only event ranges to UTC timestamps. Thanks @andrewfurman.
 - Refresh compatible Go dependencies and use Go 1.27.5 for current standard-library security fixes while retaining the Go 1.26.7 minimum.
 

@@ -130,7 +130,7 @@ The API is undocumented and cloud-only. The [project specification](docs/spec.md
 
 ## Development
 
-The preferred build toolchain is Go 1.27.5, selected by `go.mod`; use it for current standard-library security fixes. Go 1.26.7 remains the supported minimum and is tested in CI. The optional package scripts use pnpm 12.11.2 with Node.js 24 or newer.
+The preferred build toolchain is Go 1.27.5, selected by `go.mod`; use it for current standard-library security fixes. Go 1.26.7 remains the supported minimum and is tested in CI. The optional package scripts use pnpm 12.30.1 with Node.js 24 or newer.
 
 ```sh
 make build
