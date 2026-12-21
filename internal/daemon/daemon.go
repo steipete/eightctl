@@ -26,7 +26,6 @@ type Runner struct {
 	Client   *client.Client
 	Timezone *time.Location
 	DryRun   bool
-	Sync     bool
 	PIDFile  string
 }
 

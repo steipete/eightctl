@@ -5,8 +5,6 @@ import (
 
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
-
-	"github.com/steipete/eightctl/internal/client"
 )
 
 var whoamiCmd = &cobra.Command{
@@ -18,7 +16,7 @@ var whoamiCmd = &cobra.Command{
 				return err
 			}
 		}
-		cl := client.New(viper.GetString("email"), viper.GetString("password"), viper.GetString("user_id"), viper.GetString("client_id"), viper.GetString("client_secret"))
+		cl := configuredClient()
 		if err := cl.EnsureUserID(cmd.Context()); err != nil {
 			return err
 		}

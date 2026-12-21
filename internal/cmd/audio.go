@@ -16,145 +16,64 @@ var audioTracksCmd = &cobra.Command{Use: "tracks", RunE: func(cmd *cobra.Command
 	if err := requireAuthFields(); err != nil {
 		return err
 	}
-	cl := client.New(viper.GetString("email"), viper.GetString("password"), viper.GetString("user_id"), viper.GetString("client_id"), viper.GetString("client_secret"))
-	tracks, err := cl.Audio().Tracks(context.Background())
-	if err != nil {
-		return err
-	}
-	rows := make([]map[string]any, 0, len(tracks))
-	for _, t := range tracks {
-		rows = append(rows, map[string]any{"id": t.ID, "title": t.Title, "type": t.Type})
-	}
-	return printRows([]string{"id", "title", "type"}, rows)
+	return printTracks(configuredClient().Audio().Tracks(cmd.Context()))
 }}
 
-var audioCategoriesCmd = &cobra.Command{Use: "categories", RunE: func(cmd *cobra.Command, args []string) error {
-	if err := requireAuthFields(); err != nil {
-		return err
-	}
-	cl := client.New(viper.GetString("email"), viper.GetString("password"), viper.GetString("user_id"), viper.GetString("client_id"), viper.GetString("client_secret"))
-	res, err := cl.Audio().Categories(context.Background())
-	if err != nil {
-		return err
-	}
-	rows := []map[string]any{{"data": res}}
-	return printRows([]string{"data"}, rows)
-}}
+func audioAction(name string, run func(*client.AudioActions, context.Context) error) *cobra.Command {
+	return &cobra.Command{Use: name, RunE: func(cmd *cobra.Command, _ []string) error {
+		if err := requireAuthFields(); err != nil {
+			return err
+		}
+		return run(configuredClient().Audio(), cmd.Context())
+	}}
+}
 
-var audioStateCmd = &cobra.Command{Use: "state", RunE: func(cmd *cobra.Command, args []string) error {
-	if err := requireAuthFields(); err != nil {
-		return err
-	}
-	cl := client.New(viper.GetString("email"), viper.GetString("password"), viper.GetString("user_id"), viper.GetString("client_id"), viper.GetString("client_secret"))
-	res, err := cl.Audio().PlayerState(context.Background())
-	if err != nil {
-		return err
-	}
-	rows := []map[string]any{{"state": res}}
-	return printRows([]string{"state"}, rows)
-}}
+var (
+	audioPlayCmd      = audioAction("play", func(a *client.AudioActions, ctx context.Context) error { return a.Play(ctx, viper.GetString("track")) })
+	audioSeekCmd      = audioAction("seek", func(a *client.AudioActions, ctx context.Context) error { return a.Seek(ctx, viper.GetInt("position")) })
+	audioVolumeCmd    = audioAction("volume", func(a *client.AudioActions, ctx context.Context) error { return a.Volume(ctx, viper.GetInt("level")) })
+	audioFavoritesCmd = &cobra.Command{Use: "favorites", Short: "Favorite tracks"}
+	audioFavAddCmd    = favoriteCommand("add", (*client.AudioActions).AddFavorite)
+	audioFavRemoveCmd = favoriteCommand("remove", (*client.AudioActions).RemoveFavorite)
+)
 
-var audioPlayCmd = &cobra.Command{Use: "play", RunE: func(cmd *cobra.Command, args []string) error {
-	if err := requireAuthFields(); err != nil {
-		return err
-	}
-	track := viper.GetString("track")
-	cl := client.New(viper.GetString("email"), viper.GetString("password"), viper.GetString("user_id"), viper.GetString("client_id"), viper.GetString("client_secret"))
-	return cl.Audio().Play(context.Background(), track)
-}}
-
-var audioPauseCmd = &cobra.Command{Use: "pause", RunE: func(cmd *cobra.Command, args []string) error {
-	if err := requireAuthFields(); err != nil {
-		return err
-	}
-	cl := client.New(viper.GetString("email"), viper.GetString("password"), viper.GetString("user_id"), viper.GetString("client_id"), viper.GetString("client_secret"))
-	return cl.Audio().Pause(context.Background())
-}}
-
-var audioSeekCmd = &cobra.Command{Use: "seek", RunE: func(cmd *cobra.Command, args []string) error {
-	if err := requireAuthFields(); err != nil {
-		return err
-	}
-	pos := viper.GetInt("position")
-	cl := client.New(viper.GetString("email"), viper.GetString("password"), viper.GetString("user_id"), viper.GetString("client_id"), viper.GetString("client_secret"))
-	return cl.Audio().Seek(context.Background(), pos)
-}}
-
-var audioVolumeCmd = &cobra.Command{Use: "volume", RunE: func(cmd *cobra.Command, args []string) error {
-	if err := requireAuthFields(); err != nil {
-		return err
-	}
-	lvl := viper.GetInt("level")
-	cl := client.New(viper.GetString("email"), viper.GetString("password"), viper.GetString("user_id"), viper.GetString("client_id"), viper.GetString("client_secret"))
-	return cl.Audio().Volume(context.Background(), lvl)
-}}
-
-var audioPairCmd = &cobra.Command{Use: "pair", RunE: func(cmd *cobra.Command, args []string) error {
-	if err := requireAuthFields(); err != nil {
-		return err
-	}
-	cl := client.New(viper.GetString("email"), viper.GetString("password"), viper.GetString("user_id"), viper.GetString("client_id"), viper.GetString("client_secret"))
-	return cl.Audio().Pair(context.Background())
-}}
-
-var audioNextCmd = &cobra.Command{Use: "next", RunE: func(cmd *cobra.Command, args []string) error {
-	if err := requireAuthFields(); err != nil {
-		return err
-	}
-	cl := client.New(viper.GetString("email"), viper.GetString("password"), viper.GetString("user_id"), viper.GetString("client_id"), viper.GetString("client_secret"))
-	res, err := cl.Audio().RecommendedNext(context.Background())
-	if err != nil {
-		return err
-	}
-	rows := []map[string]any{{"next": res}}
-	return printRows([]string{"next"}, rows)
-}}
-
-var audioFavoritesCmd = &cobra.Command{Use: "favorites", Short: "Favorite tracks"}
-
-var audioFavListCmd = &cobra.Command{Use: "list", RunE: func(cmd *cobra.Command, args []string) error {
-	if err := requireAuthFields(); err != nil {
-		return err
-	}
-	cl := client.New(viper.GetString("email"), viper.GetString("password"), viper.GetString("user_id"), viper.GetString("client_id"), viper.GetString("client_secret"))
-	res, err := cl.Audio().Favorites(context.Background())
-	if err != nil {
-		return err
-	}
-	return printRows([]string{"favorites"}, []map[string]any{{"favorites": res}})
-}}
-
-var audioFavAddCmd = &cobra.Command{Use: "add", RunE: func(cmd *cobra.Command, args []string) error {
-	if err := requireAuthFields(); err != nil {
-		return err
-	}
-	id := viper.GetString("track")
-	if id == "" {
-		return fmt.Errorf("--track required")
-	}
-	cl := client.New(viper.GetString("email"), viper.GetString("password"), viper.GetString("user_id"), viper.GetString("client_id"), viper.GetString("client_secret"))
-	return cl.Audio().AddFavorite(context.Background(), id)
-}}
-
-var audioFavRemoveCmd = &cobra.Command{Use: "remove", RunE: func(cmd *cobra.Command, args []string) error {
-	if err := requireAuthFields(); err != nil {
-		return err
-	}
-	id := viper.GetString("track")
-	if id == "" {
-		return fmt.Errorf("--track required")
-	}
-	cl := client.New(viper.GetString("email"), viper.GetString("password"), viper.GetString("user_id"), viper.GetString("client_id"), viper.GetString("client_secret"))
-	return cl.Audio().RemoveFavorite(context.Background(), id)
-}}
+func favoriteCommand(name string, run func(*client.AudioActions, context.Context, string) error) *cobra.Command {
+	cmd := audioAction(name, func(a *client.AudioActions, ctx context.Context) error {
+		id := viper.GetString("track")
+		if id == "" {
+			return fmt.Errorf("--track required")
+		}
+		return run(a, ctx, id)
+	})
+	cmd.Flags().String("track", "", "track id")
+	return cmd
+}
 
 func init() {
 	audioPlayCmd.Flags().String("track", "", "track ID to play")
 	audioSeekCmd.Flags().Int("position", 0, "position milliseconds")
 	audioVolumeCmd.Flags().Int("level", 50, "volume level 0-100")
-	audioFavAddCmd.Flags().String("track", "", "track id")
-	audioFavRemoveCmd.Flags().String("track", "", "track id")
+	audioFavoritesCmd.AddCommand(
+		audioRead("list", "favorites", (*client.AudioActions).Favorites), audioFavAddCmd, audioFavRemoveCmd)
+	audioCmd.AddCommand(
+		audioTracksCmd,
+		audioRead("categories", "data", (*client.AudioActions).Categories),
+		audioRead("state", "state", (*client.AudioActions).PlayerState),
+		audioPlayCmd,
+		audioAction("pause", (*client.AudioActions).Pause),
+		audioSeekCmd, audioVolumeCmd,
+		audioAction("pair", (*client.AudioActions).Pair),
+		audioRead("next", "next", (*client.AudioActions).RecommendedNext),
+		audioFavoritesCmd,
+	)
+}
 
-	audioFavoritesCmd.AddCommand(audioFavListCmd, audioFavAddCmd, audioFavRemoveCmd)
-	audioCmd.AddCommand(audioTracksCmd, audioCategoriesCmd, audioStateCmd, audioPlayCmd, audioPauseCmd, audioSeekCmd, audioVolumeCmd, audioPairCmd, audioNextCmd, audioFavoritesCmd)
+func audioRead(name, field string, read func(*client.AudioActions, context.Context) (any, error)) *cobra.Command {
+	return audioAction(name, func(a *client.AudioActions, ctx context.Context) error {
+		result, err := read(a, ctx)
+		if err != nil {
+			return err
+		}
+		return printRows([]string{field}, []map[string]any{{field: result}})
+	})
 }

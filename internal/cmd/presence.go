@@ -1,14 +1,11 @@
 package cmd
 
 import (
-	"context"
 	"fmt"
 	"time"
 
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
-
-	"github.com/steipete/eightctl/internal/client"
 )
 
 var presenceCmd = &cobra.Command{
@@ -18,11 +15,7 @@ var presenceCmd = &cobra.Command{
 		if err := requireAuthFields(); err != nil {
 			return err
 		}
-		from, err := cmd.Flags().GetString("from")
-		if err != nil {
-			return err
-		}
-		to, err := cmd.Flags().GetString("to")
+		from, to, err := dateRangeFlags(cmd)
 		if err != nil {
 			return err
 		}
@@ -33,8 +26,8 @@ var presenceCmd = &cobra.Command{
 		if err != nil {
 			return err
 		}
-		cl := client.New(viper.GetString("email"), viper.GetString("password"), viper.GetString("user_id"), viper.GetString("client_id"), viper.GetString("client_secret"))
-		present, err := cl.GetPresence(context.Background(), from, to, tz)
+		cl := configuredClient()
+		present, err := cl.GetPresence(cmd.Context(), from, to, tz)
 		if err != nil {
 			return err
 		}

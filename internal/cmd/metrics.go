@@ -1,12 +1,8 @@
 package cmd
 
 import (
-	"context"
-
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
-
-	"github.com/steipete/eightctl/internal/client"
 )
 
 var metricsCmd = &cobra.Command{
@@ -22,11 +18,7 @@ var metricsTrendsCmd = &cobra.Command{Use: "trends", RunE: func(cmd *cobra.Comma
 	if err := requireAuthFields(); err != nil {
 		return err
 	}
-	from, err := cmd.Flags().GetString("from")
-	if err != nil {
-		return err
-	}
-	to, err := cmd.Flags().GetString("to")
+	from, to, err := dateRangeFlags(cmd)
 	if err != nil {
 		return err
 	}
@@ -34,9 +26,9 @@ var metricsTrendsCmd = &cobra.Command{Use: "trends", RunE: func(cmd *cobra.Comma
 	if err != nil {
 		return err
 	}
-	cl := client.New(viper.GetString("email"), viper.GetString("password"), viper.GetString("user_id"), viper.GetString("client_id"), viper.GetString("client_secret"))
+	cl := configuredClient()
 	var out any
-	if err := cl.Metrics().Trends(context.Background(), from, to, tz, &out); err != nil {
+	if err := cl.Metrics().Trends(cmd.Context(), from, to, tz, &out); err != nil {
 		return err
 	}
 	return printRows([]string{"trends"}, []map[string]any{{"trends": out}})
@@ -50,9 +42,9 @@ var metricsIntervalsCmd = &cobra.Command{Use: "intervals", RunE: func(cmd *cobra
 	if err != nil {
 		return err
 	}
-	cl := client.New(viper.GetString("email"), viper.GetString("password"), viper.GetString("user_id"), viper.GetString("client_id"), viper.GetString("client_secret"))
+	cl := configuredClient()
 	var out any
-	if err := cl.Metrics().Intervals(context.Background(), id, &out); err != nil {
+	if err := cl.Metrics().Intervals(cmd.Context(), id, &out); err != nil {
 		return err
 	}
 	return printRows([]string{"interval"}, []map[string]any{{"interval": out}})
@@ -64,4 +56,13 @@ func init() {
 	metricsIntervalsCmd.Flags().String("id", "", "session id")
 
 	metricsCmd.AddCommand(metricsTrendsCmd, metricsIntervalsCmd)
+}
+
+func dateRangeFlags(cmd *cobra.Command) (string, string, error) {
+	from, err := cmd.Flags().GetString("from")
+	if err != nil {
+		return "", "", err
+	}
+	to, err := cmd.Flags().GetString("to")
+	return from, to, err
 }

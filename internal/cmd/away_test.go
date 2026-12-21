@@ -16,10 +16,6 @@ import (
 	"github.com/steipete/eightctl/internal/tokencache"
 )
 
-type awayRoundTripper func(*http.Request) (*http.Response, error)
-
-func (f awayRoundTripper) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
-
 func TestAwayBoth(t *testing.T) {
 	for _, tc := range []struct {
 		name      string
@@ -92,18 +88,10 @@ func TestAwayBoth(t *testing.T) {
 			if err := tokencache.Save(cl.Identity(), "fixture-token", time.Now().Add(time.Hour), "uid-a"); err != nil {
 				t.Fatal(err)
 			}
-			transport := srv.Client().Transport
-			cl.HTTP = &http.Client{Transport: awayRoundTripper(func(r *http.Request) (*http.Response, error) {
-				if r.URL.Host == "app-api.8slp.net" {
-					r = r.Clone(r.Context())
-					r.URL.Scheme = "http"
-					r.URL.Host = strings.TrimPrefix(srv.URL, "http://")
-				}
-				return transport.RoundTrip(r)
-			})}
+			cl.AppURL, cl.HTTP = srv.URL, srv.Client()
 			command := &cobra.Command{}
 			command.Flags().Bool("both", true, "")
-			addTargetingFlags(command, true)
+			addTargetingFlags(command)
 			err := runAwayWithClient(context.Background(), command, cl, tc.on)
 			if tc.wantErr == "" && err != nil || tc.wantErr != "" && (err == nil || !strings.Contains(err.Error(), tc.wantErr)) {
 				t.Fatalf("error = %v, want %q", err, tc.wantErr)

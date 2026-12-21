@@ -11,11 +11,9 @@ import (
 	"github.com/steipete/eightctl/internal/client"
 )
 
-func addTargetingFlags(cmd *cobra.Command, includeTargetUser bool) {
+func addTargetingFlags(cmd *cobra.Command) {
 	cmd.Flags().String("side", "", "target household side: left|right|solo")
-	if includeTargetUser {
-		cmd.Flags().String("target-user-id", "", "set or query a specific household user ID")
-	}
+	cmd.Flags().String("target-user-id", "", "set or query a specific household user ID")
 }
 
 func resolveSelectedTarget(ctx context.Context, cmd *cobra.Command, cl *client.Client) (*client.HouseholdUserTarget, error) {
@@ -27,22 +25,6 @@ func resolveSelectedTarget(ctx context.Context, cmd *cobra.Command, cl *client.C
 	if err != nil {
 		return nil, err
 	}
-	return resolveSelectedTargetValues(ctx, cl, targetUserID, side)
-}
-
-func resolveCommandTargets(ctx context.Context, cmd *cobra.Command, cl *client.Client) ([]client.HouseholdUserTarget, bool, error) {
-	targetUserID, err := cmd.Flags().GetString("target-user-id")
-	if err != nil {
-		return nil, false, err
-	}
-	side, err := cmd.Flags().GetString("side")
-	if err != nil {
-		return nil, false, err
-	}
-	return resolveCommandTargetValues(ctx, cl, targetUserID, side)
-}
-
-func resolveSelectedTargetValues(ctx context.Context, cl *client.Client, targetUserID string, side string) (*client.HouseholdUserTarget, error) {
 	if targetUserID != "" && side != "" {
 		return nil, fmt.Errorf("use either --target-user-id or --side, not both")
 	}
@@ -69,18 +51,14 @@ func resolveSelectedTargetValues(ctx context.Context, cl *client.Client, targetU
 	return &client.HouseholdUserTarget{UserID: targetUserID}, nil
 }
 
-func resolveCommandTargetValues(ctx context.Context, cl *client.Client, targetUserID string, side string) ([]client.HouseholdUserTarget, bool, error) {
-	if targetUserID != "" || side != "" {
-		target, err := resolveSelectedTargetValues(ctx, cl, targetUserID, side)
-		if err != nil {
-			return nil, false, err
-		}
-		if target == nil {
-			return nil, false, nil
-		}
+func resolveCommandTargets(ctx context.Context, cmd *cobra.Command, cl *client.Client) ([]client.HouseholdUserTarget, bool, error) {
+	target, err := resolveSelectedTarget(ctx, cmd, cl)
+	if err != nil {
+		return nil, false, err
+	}
+	if target != nil {
 		return []client.HouseholdUserTarget{*target}, true, nil
 	}
-
 	targets, err := cl.HouseholdUserTargets(ctx)
 	if errors.Is(err, client.ErrInvalidHouseholdUser) {
 		return nil, false, err
@@ -99,9 +77,6 @@ func targetSuffix(target *client.HouseholdUserTarget) string {
 	return " for " + scope
 }
 
-// targetScope returns a human-readable label for a resolved target
-// ("side left", "user abc-123", or "" when nothing is selected). Useful when
-// the caller wants to compose the label into something other than a suffix.
 func targetScope(target *client.HouseholdUserTarget) string {
 	if target == nil {
 		return ""

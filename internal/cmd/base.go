@@ -11,17 +11,7 @@ import (
 
 var baseCmd = &cobra.Command{Use: "base", Short: "Adjustable base controls"}
 
-var baseInfoCmd = &cobra.Command{Use: "info", RunE: func(cmd *cobra.Command, args []string) error {
-	if err := requireAuthFields(); err != nil {
-		return err
-	}
-	cl := client.New(viper.GetString("email"), viper.GetString("password"), viper.GetString("user_id"), viper.GetString("client_id"), viper.GetString("client_secret"))
-	res, err := cl.Base().Info(context.Background())
-	if err != nil {
-		return err
-	}
-	return printRows([]string{"info"}, []map[string]any{{"info": res}})
-}}
+var baseInfoCmd = readCommand("info", func(cl *client.Client, ctx context.Context) (any, error) { return cl.Base().Info(ctx) })
 
 var baseAngleCmd = &cobra.Command{Use: "angle", RunE: func(cmd *cobra.Command, args []string) error {
 	if err := requireAuthFields(); err != nil {
@@ -29,37 +19,27 @@ var baseAngleCmd = &cobra.Command{Use: "angle", RunE: func(cmd *cobra.Command, a
 	}
 	head := viper.GetInt("head")
 	foot := viper.GetInt("foot")
-	cl := client.New(viper.GetString("email"), viper.GetString("password"), viper.GetString("user_id"), viper.GetString("client_id"), viper.GetString("client_secret"))
-	return cl.Base().SetAngle(context.Background(), head, foot)
+	cl := configuredClient()
+	return cl.Base().SetAngle(cmd.Context(), head, foot)
 }}
 
-var basePresetsCmd = &cobra.Command{Use: "presets", RunE: func(cmd *cobra.Command, args []string) error {
-	if err := requireAuthFields(); err != nil {
-		return err
-	}
-	cl := client.New(viper.GetString("email"), viper.GetString("password"), viper.GetString("user_id"), viper.GetString("client_id"), viper.GetString("client_secret"))
-	res, err := cl.Base().Presets(context.Background())
-	if err != nil {
-		return err
-	}
-	return printRows([]string{"presets"}, []map[string]any{{"presets": res}})
-}}
+var basePresetsCmd = readCommand("presets", func(cl *client.Client, ctx context.Context) (any, error) { return cl.Base().Presets(ctx) })
 
 var basePresetRunCmd = &cobra.Command{Use: "preset-run", RunE: func(cmd *cobra.Command, args []string) error {
 	if err := requireAuthFields(); err != nil {
 		return err
 	}
 	name := viper.GetString("name")
-	cl := client.New(viper.GetString("email"), viper.GetString("password"), viper.GetString("user_id"), viper.GetString("client_id"), viper.GetString("client_secret"))
-	return cl.Base().RunPreset(context.Background(), name)
+	cl := configuredClient()
+	return cl.Base().RunPreset(cmd.Context(), name)
 }}
 
 var baseTestCmd = &cobra.Command{Use: "test", RunE: func(cmd *cobra.Command, args []string) error {
 	if err := requireAuthFields(); err != nil {
 		return err
 	}
-	cl := client.New(viper.GetString("email"), viper.GetString("password"), viper.GetString("user_id"), viper.GetString("client_id"), viper.GetString("client_secret"))
-	return cl.Base().VibrationTest(context.Background())
+	cl := configuredClient()
+	return cl.Base().VibrationTest(cmd.Context())
 }}
 
 func init() {

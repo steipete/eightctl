@@ -1,12 +1,10 @@
 package cmd
 
 import (
-	"context"
 	"errors"
 	"fmt"
 
 	"github.com/spf13/cobra"
-	"github.com/spf13/viper"
 
 	"github.com/steipete/eightctl/internal/client"
 )
@@ -23,8 +21,8 @@ var scheduleListCmd = &cobra.Command{
 		if err := requireAuthFields(); err != nil {
 			return err
 		}
-		cl := client.New(viper.GetString("email"), viper.GetString("password"), viper.GetString("user_id"), viper.GetString("client_id"), viper.GetString("client_secret"))
-		smart, err := cl.GetSmartSchedule(context.Background())
+		cl := configuredClient()
+		smart, err := cl.GetSmartSchedule(cmd.Context())
 		if err != nil {
 			if errors.Is(err, client.ErrNoSmartSchedule) {
 				fmt.Fprintln(cmd.OutOrStdout(), "no Autopilot schedule configured for this user")

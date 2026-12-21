@@ -15,17 +15,13 @@ func (m *MetricsActions) Trends(ctx context.Context, from, to, tz string, out an
 	if err := m.c.requireUser(ctx); err != nil {
 		return err
 	}
-	q := url.Values{}
+	q := trendQuery(resolveTZ(tz))
 	if from != "" {
 		q.Set("from", from)
 	}
 	if to != "" {
 		q.Set("to", to)
 	}
-	q.Set("tz", resolveTZ(tz))
-	q.Set("include-main", "false")
-	q.Set("include-all-sessions", "true")
-	q.Set("model-version", "v2")
 	path := fmt.Sprintf("/users/%s/trends", m.c.UserID)
 	return m.c.do(ctx, http.MethodGet, path, q, nil, out)
 }
@@ -36,4 +32,13 @@ func (m *MetricsActions) Intervals(ctx context.Context, sessionID string, out an
 	}
 	path := fmt.Sprintf("/users/%s/intervals/%s", m.c.UserID, sessionID)
 	return m.c.do(ctx, http.MethodGet, path, nil, nil, out)
+}
+
+func trendQuery(tz string) url.Values {
+	return url.Values{
+		"tz":                   {tz},
+		"include-main":         {"false"},
+		"include-all-sessions": {"true"},
+		"model-version":        {"v2"},
+	}
 }

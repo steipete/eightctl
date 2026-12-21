@@ -15,92 +15,55 @@ var tempModeCmd = &cobra.Command{
 }
 
 var (
-	tempNapCmd   = &cobra.Command{Use: "nap", Short: "Nap mode controls"}
-	tempNapOnCmd = &cobra.Command{Use: "on", RunE: func(cmd *cobra.Command, args []string) error {
+	tempNapCmd = &cobra.Command{Use: "nap", Short: "Nap mode controls"}
+	tempHotCmd = &cobra.Command{Use: "hotflash", Short: "Hot-flash mode controls"}
+)
+
+func modeAction(name string, run func(*client.TempModes, context.Context) error) *cobra.Command {
+	return &cobra.Command{Use: name, RunE: func(cmd *cobra.Command, _ []string) error {
 		if err := requireAuthFields(); err != nil {
 			return err
 		}
-		cl := client.New(viper.GetString("email"), viper.GetString("password"), viper.GetString("user_id"), viper.GetString("client_id"), viper.GetString("client_secret"))
-		return cl.TempModes().NapActivate(context.Background())
+		return run(configuredClient().TempModes(), cmd.Context())
 	}}
-)
+}
 
-var tempNapOffCmd = &cobra.Command{Use: "off", RunE: func(cmd *cobra.Command, args []string) error {
-	if err := requireAuthFields(); err != nil {
-		return err
-	}
-	cl := client.New(viper.GetString("email"), viper.GetString("password"), viper.GetString("user_id"), viper.GetString("client_id"), viper.GetString("client_secret"))
-	return cl.TempModes().NapDeactivate(context.Background())
-}}
-
-var tempNapExtendCmd = &cobra.Command{Use: "extend", RunE: func(cmd *cobra.Command, args []string) error {
-	if err := requireAuthFields(); err != nil {
-		return err
-	}
-	cl := client.New(viper.GetString("email"), viper.GetString("password"), viper.GetString("user_id"), viper.GetString("client_id"), viper.GetString("client_secret"))
-	return cl.TempModes().NapExtend(context.Background())
-}}
-
-var tempNapStatusCmd = &cobra.Command{Use: "status", RunE: func(cmd *cobra.Command, args []string) error {
-	if err := requireAuthFields(); err != nil {
-		return err
-	}
-	cl := client.New(viper.GetString("email"), viper.GetString("password"), viper.GetString("user_id"), viper.GetString("client_id"), viper.GetString("client_secret"))
-	var out map[string]any
-	if err := cl.TempModes().NapStatus(context.Background(), &out); err != nil {
-		return err
-	}
-	return printRows(mapKeys(out), []map[string]any{out})
-}}
-
-var (
-	tempHotCmd   = &cobra.Command{Use: "hotflash", Short: "Hot-flash mode controls"}
-	tempHotOnCmd = &cobra.Command{Use: "on", RunE: func(cmd *cobra.Command, args []string) error {
-		if err := requireAuthFields(); err != nil {
+func modeStatus(read func(*client.TempModes, context.Context, any) error) *cobra.Command {
+	return modeAction("status", func(mode *client.TempModes, ctx context.Context) error {
+		var out map[string]any
+		if err := read(mode, ctx, &out); err != nil {
 			return err
 		}
-		cl := client.New(viper.GetString("email"), viper.GetString("password"), viper.GetString("user_id"), viper.GetString("client_id"), viper.GetString("client_secret"))
-		return cl.TempModes().HotFlashActivate(context.Background())
-	}}
-)
-
-var tempHotOffCmd = &cobra.Command{Use: "off", RunE: func(cmd *cobra.Command, args []string) error {
-	if err := requireAuthFields(); err != nil {
-		return err
-	}
-	cl := client.New(viper.GetString("email"), viper.GetString("password"), viper.GetString("user_id"), viper.GetString("client_id"), viper.GetString("client_secret"))
-	return cl.TempModes().HotFlashDeactivate(context.Background())
-}}
-
-var tempHotStatusCmd = &cobra.Command{Use: "status", RunE: func(cmd *cobra.Command, args []string) error {
-	if err := requireAuthFields(); err != nil {
-		return err
-	}
-	cl := client.New(viper.GetString("email"), viper.GetString("password"), viper.GetString("user_id"), viper.GetString("client_id"), viper.GetString("client_secret"))
-	var out map[string]any
-	if err := cl.TempModes().HotFlashStatus(context.Background(), &out); err != nil {
-		return err
-	}
-	return printRows(mapKeys(out), []map[string]any{out})
-}}
+		return printRows(mapKeys(out), []map[string]any{out})
+	})
+}
 
 var tempEventsCmd = &cobra.Command{Use: "events", RunE: func(cmd *cobra.Command, args []string) error {
 	if err := requireAuthFields(); err != nil {
 		return err
 	}
-	cl := client.New(viper.GetString("email"), viper.GetString("password"), viper.GetString("user_id"), viper.GetString("client_id"), viper.GetString("client_secret"))
+	cl := configuredClient()
 	from := viper.GetString("from")
 	to := viper.GetString("to")
 	var out any
-	if err := cl.TempModes().TempEvents(context.Background(), from, to, &out); err != nil {
+	if err := cl.TempModes().TempEvents(cmd.Context(), from, to, &out); err != nil {
 		return err
 	}
 	return printRows([]string{"events"}, []map[string]any{{"events": out}})
 }}
 
 func init() {
-	tempNapCmd.AddCommand(tempNapOnCmd, tempNapOffCmd, tempNapExtendCmd, tempNapStatusCmd)
-	tempHotCmd.AddCommand(tempHotOnCmd, tempHotOffCmd, tempHotStatusCmd)
+	tempNapCmd.AddCommand(
+		modeAction("on", (*client.TempModes).NapActivate),
+		modeAction("off", (*client.TempModes).NapDeactivate),
+		modeAction("extend", (*client.TempModes).NapExtend),
+		modeStatus((*client.TempModes).NapStatus),
+	)
+	tempHotCmd.AddCommand(
+		modeAction("on", (*client.TempModes).HotFlashActivate),
+		modeAction("off", (*client.TempModes).HotFlashDeactivate),
+		modeStatus((*client.TempModes).HotFlashStatus),
+	)
 	tempEventsCmd.Flags().String("from", "", "from date (YYYY-MM-DD UTC) or RFC3339 timestamp")
 	tempEventsCmd.Flags().String("to", "", "to date (YYYY-MM-DD UTC) or RFC3339 timestamp")
 

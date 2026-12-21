@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"net/http"
-	"net/url"
 	"time"
 	_ "time/tzdata"
 )
@@ -36,14 +35,9 @@ func (c *Client) GetPresence(ctx context.Context, from, to, timezone string) (bo
 	}
 	now := time.Now().In(location)
 	from, to = resolvePresenceWindow(now, from, to)
-	q := url.Values{}
-	q.Set("tz", tz)
+	q := trendQuery(tz)
 	q.Set("from", from)
 	q.Set("to", to)
-	q.Set("include-main", "false")
-	q.Set("include-all-sessions", "true")
-	q.Set("model-version", "v2")
-
 	path := fmt.Sprintf("/users/%s/trends", c.UserID)
 	var res trendSample
 	if err := c.do(ctx, http.MethodGet, path, q, nil, &res); err != nil {
@@ -53,7 +47,7 @@ func (c *Client) GetPresence(ctx context.Context, from, to, timezone string) (bo
 }
 
 func resolvePresenceWindow(now time.Time, from, to string) (string, string) {
-	const layout = "2006-01-02"
+	const layout = time.DateOnly
 
 	if from == "" && to == "" {
 		return now.AddDate(0, 0, -1).Format(layout), now.Format(layout)

@@ -1,13 +1,9 @@
 package cmd
 
 import (
-	"context"
 	"fmt"
 
 	"github.com/spf13/cobra"
-	"github.com/spf13/viper"
-
-	"github.com/steipete/eightctl/internal/client"
 )
 
 var onCmd = &cobra.Command{
@@ -20,20 +16,20 @@ func runPower(cmd *cobra.Command, on bool) error {
 	if err := requireAuthFields(); err != nil {
 		return err
 	}
-	cl := client.New(viper.GetString("email"), viper.GetString("password"), viper.GetString("user_id"), viper.GetString("client_id"), viper.GetString("client_secret"))
+	cl := configuredClient()
 	setPower := cl.TurnOffForUser
 	state := "off"
 	if on {
 		setPower = cl.TurnOnForUser
 		state = "on"
 	}
-	targets, targeted, err := resolveCommandTargets(context.Background(), cmd, cl)
+	targets, targeted, err := resolveCommandTargets(cmd.Context(), cmd, cl)
 	if err != nil {
 		return err
 	}
 	if targeted {
 		for _, target := range targets {
-			if err := setPower(context.Background(), target.UserID); err != nil {
+			if err := setPower(cmd.Context(), target.UserID); err != nil {
 				return err
 			}
 		}
@@ -41,7 +37,7 @@ func runPower(cmd *cobra.Command, on bool) error {
 		return nil
 	}
 
-	if err := setPower(context.Background(), ""); err != nil {
+	if err := setPower(cmd.Context(), ""); err != nil {
 		return err
 	}
 	fmt.Printf("pod turned %s\n", state)
@@ -49,5 +45,5 @@ func runPower(cmd *cobra.Command, on bool) error {
 }
 
 func init() {
-	addTargetingFlags(onCmd, true)
+	addTargetingFlags(onCmd)
 }

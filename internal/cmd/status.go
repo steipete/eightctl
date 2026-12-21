@@ -6,7 +6,6 @@ import (
 	"fmt"
 
 	"github.com/spf13/cobra"
-	"github.com/spf13/viper"
 
 	"github.com/steipete/eightctl/internal/client"
 )
@@ -18,12 +17,12 @@ var statusCmd = &cobra.Command{
 		if err := requireAuthFields(); err != nil {
 			return err
 		}
-		cl := client.New(viper.GetString("email"), viper.GetString("password"), viper.GetString("user_id"), viper.GetString("client_id"), viper.GetString("client_secret"))
+		cl := configuredClient()
 		allSides, err := cmd.Flags().GetBool("all-sides")
 		if err != nil {
 			return err
 		}
-		target, err := resolveSelectedTarget(context.Background(), cmd, cl)
+		target, err := resolveSelectedTarget(cmd.Context(), cmd, cl)
 		if err != nil {
 			return err
 		}
@@ -33,17 +32,17 @@ var statusCmd = &cobra.Command{
 		var rows []map[string]any
 		var headers []string
 		if allSides {
-			targets, err := cl.HouseholdUserTargets(context.Background())
+			targets, err := cl.HouseholdUserTargets(cmd.Context())
 			if err != nil {
 				return err
 			}
-			rows, err = householdStatusRows(context.Background(), cl, targets)
+			rows, err = householdStatusRows(cmd.Context(), cl, targets)
 			if err != nil {
 				return err
 			}
 			headers = householdStatusHeaders()
 		} else {
-			rows, headers, err = defaultStatusRows(context.Background(), cl, target)
+			rows, headers, err = defaultStatusRows(cmd.Context(), cl, target)
 			if err != nil {
 				return err
 			}
@@ -53,25 +52,18 @@ var statusCmd = &cobra.Command{
 }
 
 func init() {
-	addTargetingFlags(statusCmd, true)
+	addTargetingFlags(statusCmd)
 	statusCmd.Flags().Bool("all-sides", false, "show status for all discovered household sides")
 }
 
 func defaultStatusRows(ctx context.Context, cl *client.Client, target *client.HouseholdUserTarget) ([]map[string]any, []string, error) {
 	if target != nil {
-		st, err := cl.GetStatusForUser(ctx, target.UserID)
+		rows, err := householdStatusRows(ctx, cl, []client.HouseholdUserTarget{*target})
 		if err != nil {
 			return nil, nil, err
 		}
-		return []map[string]any{{
-			"side":    target.SideLabel(),
-			"name":    target.DisplayName(),
-			"user_id": target.UserID,
-			"mode":    st.CurrentState.Type,
-			"level":   st.CurrentLevel,
-		}}, householdStatusHeaders(), nil
+		return rows, householdStatusHeaders(), nil
 	}
-
 	targets, err := cl.HouseholdUserTargets(ctx)
 	if errors.Is(err, client.ErrInvalidHouseholdUser) {
 		return nil, nil, err

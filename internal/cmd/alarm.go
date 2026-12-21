@@ -22,8 +22,8 @@ var alarmListCmd = &cobra.Command{
 		if err := requireAuthFields(); err != nil {
 			return err
 		}
-		cl := client.New(viper.GetString("email"), viper.GetString("password"), viper.GetString("user_id"), viper.GetString("client_id"), viper.GetString("client_secret"))
-		return runAlarmListWithClient(context.Background(), cl)
+		cl := configuredClient()
+		return runAlarmListWithClient(cmd.Context(), cl)
 	},
 }
 
@@ -73,7 +73,7 @@ var alarmCreateCmd = &cobra.Command{
 		if sound != "" {
 			soundPtr = &sound
 		}
-		cl := client.New(viper.GetString("email"), viper.GetString("password"), viper.GetString("user_id"), viper.GetString("client_id"), viper.GetString("client_secret"))
+		cl := configuredClient()
 		alarm := client.Alarm{
 			Enabled:    !viper.GetBool("disabled"),
 			Time:       timeStr,
@@ -81,7 +81,7 @@ var alarmCreateCmd = &cobra.Command{
 			Vibration:  !viper.GetBool("no-vibration"),
 			Sound:      soundPtr,
 		}
-		res, err := cl.CreateAlarm(context.Background(), alarm)
+		res, err := cl.CreateAlarm(cmd.Context(), alarm)
 		if err != nil {
 			return err
 		}
@@ -117,8 +117,8 @@ var alarmUpdateCmd = &cobra.Command{
 		if len(patch) == 0 {
 			return fmt.Errorf("no fields to update")
 		}
-		cl := client.New(viper.GetString("email"), viper.GetString("password"), viper.GetString("user_id"), viper.GetString("client_id"), viper.GetString("client_secret"))
-		if _, err := cl.UpdateAlarm(context.Background(), args[0], patch); err != nil {
+		cl := configuredClient()
+		if _, err := cl.UpdateAlarm(cmd.Context(), args[0], patch); err != nil {
 			return err
 		}
 		fmt.Println("updated")
@@ -134,8 +134,8 @@ var alarmDeleteCmd = &cobra.Command{
 		if err := requireAuthFields(); err != nil {
 			return err
 		}
-		cl := client.New(viper.GetString("email"), viper.GetString("password"), viper.GetString("user_id"), viper.GetString("client_id"), viper.GetString("client_secret"))
-		if err := cl.DeleteAlarm(context.Background(), args[0]); err != nil {
+		cl := configuredClient()
+		if err := cl.DeleteAlarm(cmd.Context(), args[0]); err != nil {
 			return err
 		}
 		fmt.Println("deleted")
@@ -144,18 +144,14 @@ var alarmDeleteCmd = &cobra.Command{
 }
 
 func init() {
-	alarmCreateCmd.Flags().String("time", "", "HH:MM time")
-	alarmCreateCmd.Flags().IntSlice("days", nil, "Comma-separated days 0=Sun..6=Sat")
+	for _, command := range []*cobra.Command{alarmCreateCmd, alarmUpdateCmd} {
+		command.Flags().String("time", "", "HH:MM time")
+		command.Flags().IntSlice("days", nil, "Comma-separated days 0=Sun..6=Sat")
+		command.Flags().Bool("no-vibration", false, "Disable vibration")
+		command.Flags().String("sound", "", "Sound id")
+	}
 	alarmCreateCmd.Flags().Bool("disabled", false, "Create disabled")
-	alarmCreateCmd.Flags().Bool("no-vibration", false, "Disable vibration")
-	alarmCreateCmd.Flags().String("sound", "", "Sound id")
-
-	alarmUpdateCmd.Flags().String("time", "", "HH:MM time")
-	alarmUpdateCmd.Flags().IntSlice("days", nil, "Comma-separated days 0=Sun..6=Sat")
 	alarmUpdateCmd.Flags().Bool("enabled", true, "Set enabled true/false")
-	alarmUpdateCmd.Flags().Bool("no-vibration", false, "Disable vibration")
-	alarmUpdateCmd.Flags().String("sound", "", "Sound id")
-
 	alarmCmd.AddCommand(alarmListCmd, alarmCreateCmd, alarmUpdateCmd, alarmDeleteCmd, alarmSnoozeCmd, alarmDismissCmd, alarmDismissAllCmd, alarmVibeCmd)
 }
 
@@ -163,30 +159,30 @@ var alarmSnoozeCmd = &cobra.Command{Use: "snooze <id>", Args: cobra.ExactArgs(1)
 	if err := requireAuthFields(); err != nil {
 		return err
 	}
-	cl := client.New(viper.GetString("email"), viper.GetString("password"), viper.GetString("user_id"), viper.GetString("client_id"), viper.GetString("client_secret"))
-	return cl.Alarms().Snooze(context.Background(), args[0])
+	cl := configuredClient()
+	return cl.Alarms().Snooze(cmd.Context(), args[0])
 }}
 
 var alarmDismissCmd = &cobra.Command{Use: "dismiss <id>", Args: cobra.ExactArgs(1), RunE: func(cmd *cobra.Command, args []string) error {
 	if err := requireAuthFields(); err != nil {
 		return err
 	}
-	cl := client.New(viper.GetString("email"), viper.GetString("password"), viper.GetString("user_id"), viper.GetString("client_id"), viper.GetString("client_secret"))
-	return cl.Alarms().Dismiss(context.Background(), args[0])
+	cl := configuredClient()
+	return cl.Alarms().Dismiss(cmd.Context(), args[0])
 }}
 
 var alarmDismissAllCmd = &cobra.Command{Use: "dismiss-all", RunE: func(cmd *cobra.Command, args []string) error {
 	if err := requireAuthFields(); err != nil {
 		return err
 	}
-	cl := client.New(viper.GetString("email"), viper.GetString("password"), viper.GetString("user_id"), viper.GetString("client_id"), viper.GetString("client_secret"))
-	return cl.Alarms().DismissAll(context.Background())
+	cl := configuredClient()
+	return cl.Alarms().DismissAll(cmd.Context())
 }}
 
 var alarmVibeCmd = &cobra.Command{Use: "vibration-test", RunE: func(cmd *cobra.Command, args []string) error {
 	if err := requireAuthFields(); err != nil {
 		return err
 	}
-	cl := client.New(viper.GetString("email"), viper.GetString("password"), viper.GetString("user_id"), viper.GetString("client_id"), viper.GetString("client_secret"))
-	return cl.Alarms().VibrationTest(context.Background())
+	cl := configuredClient()
+	return cl.Alarms().VibrationTest(cmd.Context())
 }}

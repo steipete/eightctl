@@ -17,11 +17,11 @@ func (c *Client) GetSmartSchedule(ctx context.Context) (map[string]any, error) {
 	if err := c.requireUser(ctx); err != nil {
 		return nil, err
 	}
-	u := fmt.Sprintf("%s/users/%s/temperature", appAPIBaseURL, c.UserID)
+	path := fmt.Sprintf("/v1/users/%s/temperature", c.UserID)
 	var res struct {
 		Smart map[string]any `json:"smart"`
 	}
-	if err := c.doURL(ctx, http.MethodGet, u, nil, &res); err != nil {
+	if err := c.doApp(ctx, http.MethodGet, path, nil, nil, &res); err != nil {
 		return nil, err
 	}
 	if res.Smart == nil {

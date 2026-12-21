@@ -8,7 +8,7 @@ import (
 
 func parseTempCommandArgs(args []string) (value, userID, side string, help bool, err error) {
 	command := &cobra.Command{Use: "temp"}
-	addTargetingFlags(command, true)
+	addTargetingFlags(command)
 	err = parseTemperatureFlags(command, args)
 	value = command.Flags().Arg(0)
 	userID, _ = command.Flags().GetString("target-user-id")
@@ -22,7 +22,7 @@ func TestTemperatureParsesInheritedFlags(t *testing.T) {
 	root.PersistentFlags().String("config", "", "")
 	root.PersistentFlags().String("password", "", "")
 	command := &cobra.Command{Use: "temp"}
-	addTargetingFlags(command, true)
+	addTargetingFlags(command)
 	root.AddCommand(command)
 	if err := parseTemperatureFlags(command, []string{"-40", "--config", "settings.yaml", "--password", "-123", "--side", "right"}); err != nil {
 		t.Fatal(err)

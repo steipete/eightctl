@@ -1,4 +1,4 @@
-# eightctl 🛏️ — Control your sleep, from the terminal
+# eightctl
 
 [![CI](https://img.shields.io/github/actions/workflow/status/steipete/eightctl/ci.yml?branch=main&style=flat-square&label=ci)](https://github.com/steipete/eightctl/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/steipete/eightctl?style=flat-square)](https://github.com/steipete/eightctl/releases/latest)
@@ -6,7 +6,7 @@
 [![License](https://img.shields.io/github/license/steipete/eightctl?style=flat-square)](LICENSE)
 [![Homebrew](https://img.shields.io/badge/Homebrew-steipete%2Ftap-orange?style=flat-square)](https://github.com/steipete/homebrew-tap)
 
-`eightctl` is an unofficial CLI for controlling Eight Sleep Pods and exporting sleep data. It is for people who want pod controls and metrics from a terminal or script.
+`eightctl` is an unofficial CLI for controlling Eight Sleep Pods and exporting sleep data.
 
 > [!IMPORTANT]
 > Eight Sleep does not publish a stable public API. `eightctl` uses the company's cloud endpoints, so provider changes and rate limits can interrupt commands; it does not provide local or Bluetooth control.
@@ -65,7 +65,7 @@ Options belong to the selected subcommand: for example, `eightctl alarm create -
 
 Use `eightctl away on --both` before a trip and `eightctl away off --both` to resume all household members, including when everyone is already away. If household user IDs cannot be resolved, the command reports an error.
 
-`eightctl away status` reads the cloud-reported state for all discovered household sides; use `--side` or `--target-user-id` to select one person. In contrast, `away on|off` without targeting flags changes only the authenticated user's side. The cloud is eventually consistent: readback may show the previous state after a write and does not immediately confirm that a change took effect.
+`eightctl away status` reads the cloud-reported state for all discovered household sides; use `--side` or `--target-user-id` to select one person. In contrast, `away on|off` without targeting flags changes only the authenticated user's side. When only away-side assignments are available, results list the left side first. Cloud updates can take time, so an immediate read may still show the previous state.
 
 Temperature-event date ranges accept `YYYY-MM-DD` (expanded to a full UTC day) or RFC3339 timestamps with an explicit offset.
 
@@ -96,9 +96,7 @@ An absent default config file is optional. An explicitly selected missing file o
 
 Select a config file with `--config <path>` or `EIGHTCTL_CONFIG`; the flag takes precedence. A missing or malformed file selected through the environment is an error too.
 
-Preview scheduled actions without changing the pod, then remove `--dry-run` when the schedule is ready:
-
-Dry-run needs no account credentials. The daemon validates every schedule entry before starting, creates its PID file exclusively, and cancels active requests on shutdown. If a previous process was killed without cleanup, remove its stale PID file only after confirming that daemon is no longer running.
+Use `--dry-run` to preview scheduled actions without credentials or pod changes. The daemon validates every schedule entry before starting, creates its PID file exclusively, and cancels active requests on shutdown. If a previous process was killed without cleanup, remove its stale PID file only after confirming that daemon is no longer running.
 
 ```sh
 eightctl daemon --config ~/.config/eightctl/config.yaml --dry-run
@@ -106,9 +104,7 @@ eightctl daemon --config ~/.config/eightctl/config.yaml --dry-run
 
 ## Structured output
 
-Commands that return rows support table, JSON, and CSV output. Use `--fields` to select columns:
-
-Selected fields also define column order in table and CSV output. For commands returning a nested payload, selection applies to the top-level row fields.
+Commands that return rows support table, JSON, and CSV output. Use `--fields` to select columns and set their order in table and CSV output. For commands returning a nested payload, selection applies to the top-level row fields.
 
 ```sh
 eightctl status --output json

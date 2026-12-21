@@ -15,27 +15,18 @@ import (
 
 const maxRetries = 3
 
-// do builds a URL from BaseURL + path and delegates to doURL.
-func (c *Client) do(ctx context.Context, method, path string, query url.Values, body any, out any) error {
-	u := c.BaseURL + path
+func (c *Client) do(ctx context.Context, method, path string, query url.Values, body, out any) error {
+	return c.doURL(ctx, method, c.BaseURL+path, query, body, out)
+}
+
+func (c *Client) doApp(ctx context.Context, method, path string, query url.Values, body, out any) error {
+	return c.doURL(ctx, method, c.AppURL+path, query, body, out)
+}
+
+func (c *Client) doURL(ctx context.Context, method, u string, query url.Values, body, out any) error {
 	if len(query) > 0 {
 		u += "?" + query.Encode()
 	}
-	return c.doURL(ctx, method, u, body, out)
-}
-
-func (c *Client) doApp(ctx context.Context, method, path string, query url.Values, body any, out any) error {
-	u := c.AppURL + path
-	if len(query) > 0 {
-		u += "?" + query.Encode()
-	}
-	return c.doURL(ctx, method, u, body, out)
-}
-
-// doURL sends an authenticated request to an absolute URL. Use do() for
-// BaseURL-relative paths; use doURL directly for requests to other hosts
-// (e.g. the app API for away mode).
-func (c *Client) doURL(ctx context.Context, method, u string, body any, out any) error {
 	for attempt := 0; ; attempt++ {
 		if err := ctx.Err(); err != nil {
 			return err
