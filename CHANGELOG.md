@@ -6,13 +6,14 @@ The first tagged release is 0.2.0; the 0.1.0 section reconstructs earlier projec
 
 ## Unreleased
 
-- Keep household results in a stable order when Eight Sleep returns side assignments only in away mode.
+## 0.3.0 - 2026-12-21
 
-- Update terminal rendering, configuration and keyring dependencies, pnpm, and CI tooling while keeping the Go 1.26.7 minimum.
+**Highlights:** Restore temperature events and Autopilot details and history, stabilize away-mode results, and include Go 1.27.5 security fixes.
 
 - Route temperature events and Autopilot details/history through the app API; normalize date-only event ranges to UTC timestamps. Thanks @andrewfurman.
+- Keep household results in a stable order when Eight Sleep returns side assignments only in away mode.
 - Refresh compatible Go dependencies and use Go 1.27.5 for current standard-library security fixes while retaining the Go 1.26.7 minimum.
-
+- Update terminal rendering, configuration and keyring dependencies, pnpm, and CI tooling while keeping the Go 1.26.7 minimum.
 - Refresh terminal rendering and Go tooling dependencies while retaining the Go 1.26.7 minimum.
 
 ## 0.2.12 - 2026-11-15
