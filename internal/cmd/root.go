@@ -73,29 +73,12 @@ func init() {
 	viper.BindPFlag("fields", rootCmd.PersistentFlags().Lookup("fields"))
 	viper.BindPFlag("config-quiet", rootCmd.PersistentFlags().Lookup("quiet"))
 
-	rootCmd.AddCommand(onCmd)
-	rootCmd.AddCommand(offCmd)
-	rootCmd.AddCommand(awayCmd)
-	rootCmd.AddCommand(tempCmd)
-	rootCmd.AddCommand(statusCmd)
-	rootCmd.AddCommand(tracksCmd)
-	rootCmd.AddCommand(featsCmd)
-	rootCmd.AddCommand(sleepCmd)
-	rootCmd.AddCommand(daemonCmd)
-	rootCmd.AddCommand(alarmCmd)
-	rootCmd.AddCommand(scheduleCmd)
-	rootCmd.AddCommand(presenceCmd)
-	rootCmd.AddCommand(tempModeCmd)
-	rootCmd.AddCommand(audioCmd)
-	rootCmd.AddCommand(baseCmd)
-	rootCmd.AddCommand(deviceCmd)
-	rootCmd.AddCommand(metricsCmd)
-	rootCmd.AddCommand(autopilotCmd)
-	rootCmd.AddCommand(travelCmd)
-	rootCmd.AddCommand(householdCmd)
-	rootCmd.AddCommand(versionCmd)
-	rootCmd.AddCommand(whoamiCmd)
-	rootCmd.AddCommand(logoutCmd)
+	rootCmd.AddCommand(
+		onCmd, offCmd, awayCmd, tempCmd, statusCmd, tracksCmd, featsCmd,
+		sleepCmd, daemonCmd, alarmCmd, scheduleCmd, presenceCmd, tempModeCmd,
+		audioCmd, baseCmd, deviceCmd, metricsCmd, autopilotCmd, travelCmd,
+		householdCmd, versionCmd, whoamiCmd, logoutCmd,
+	)
 }
 
 func initConfig() error {
@@ -114,17 +97,17 @@ func initConfig() error {
 	return nil
 }
 
-func requireAuthFields() error {
-	// Allow cached token to satisfy auth without requiring credentials.
-	c := client.New(
-		viper.GetString("email"),
-		viper.GetString("password"),
-		viper.GetString("user_id"),
-		viper.GetString("client_id"),
-		viper.GetString("client_secret"),
+func configuredClient() *client.Client {
+	return client.New(
+		viper.GetString("email"), viper.GetString("password"), viper.GetString("user_id"),
+		viper.GetString("client_id"), viper.GetString("client_secret"),
 	)
+}
+
+func requireAuthFields() error {
+	c := configuredClient()
 	if cached, err := tokencache.Load(c.Identity()); err == nil {
-		if cached.UserID != "" && viper.GetString("user_id") == "" {
+		if cached.UserID != "" && c.UserID == "" {
 			viper.Set("user_id", cached.UserID)
 		}
 		return nil
@@ -133,10 +116,10 @@ func requireAuthFields() error {
 	}
 
 	missing := []string{}
-	if viper.GetString("email") == "" {
+	if c.Email == "" {
 		missing = append(missing, "email")
 	}
-	if viper.GetString("password") == "" {
+	if c.Password == "" {
 		missing = append(missing, "password")
 	}
 	if len(missing) > 0 {

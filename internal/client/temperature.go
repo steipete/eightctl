@@ -79,11 +79,6 @@ type TempStatus struct {
 	} `json:"currentState"`
 }
 
-// GetStatus fetches temperature-based status (current mode/level).
-func (c *Client) GetStatus(ctx context.Context) (*TempStatus, error) {
-	return c.GetStatusForUser(ctx, "")
-}
-
 func (c *Client) GetStatusForUser(ctx context.Context, userID string) (*TempStatus, error) {
 	targetUserID := userID
 	if targetUserID == "" {

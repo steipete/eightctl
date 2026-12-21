@@ -39,9 +39,6 @@ func newRecordingClient(t *testing.T) (*Client, *[]recordedRequest, func()) {
 	})
 	srv := httptest.NewServer(mux)
 
-	oldAppAPIBaseURL := appAPIBaseURL
-	appAPIBaseURL = srv.URL
-
 	c := New("email", "pass", "uid", "", "")
 	c.DeviceID = "dev"
 	c.BaseURL = srv.URL
@@ -50,11 +47,7 @@ func newRecordingClient(t *testing.T) (*Client, *[]recordedRequest, func()) {
 	c.tokenExp = time.Now().Add(time.Hour)
 	c.HTTP = srv.Client()
 
-	cleanup := func() {
-		appAPIBaseURL = oldAppAPIBaseURL
-		srv.Close()
-	}
-	return c, &records, cleanup
+	return c, &records, srv.Close
 }
 
 func writeActionResponse(t *testing.T, w http.ResponseWriter, r *http.Request) {
@@ -66,10 +59,8 @@ func writeActionResponse(t *testing.T, w http.ResponseWriter, r *http.Request) {
 		io.WriteString(w, `{"alarm":{"id":"alarm-1","time":"07:00","enabled":true}}`)
 	case r.URL.Path == "/users/uid/audio/tracks" || r.URL.Path == "/audio/tracks":
 		io.WriteString(w, `{"tracks":[{"id":"track-1","title":"Rain","type":"sound"}]}`)
-	case r.URL.Path == "/users/uid/temperature":
-		io.WriteString(w, `{"smart":{"enabled":true}}`)
 	case r.URL.Path == "/v1/users/uid/temperature":
-		io.WriteString(w, `{"currentLevel":12,"currentState":{"type":"smart"}}`)
+		io.WriteString(w, `{"smart":{"enabled":true},"currentLevel":12,"currentState":{"type":"smart"}}`)
 	case r.URL.Path == "/users/uid/trends":
 		io.WriteString(w, `{"days":[{"day":"2026-04-22","score":88}]}`)
 	default:

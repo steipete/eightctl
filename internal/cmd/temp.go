@@ -1,14 +1,11 @@
 package cmd
 
 import (
-	"context"
 	"fmt"
 	"strings"
 
 	"github.com/spf13/cobra"
-	"github.com/spf13/viper"
 
-	"github.com/steipete/eightctl/internal/client"
 	"github.com/steipete/eightctl/internal/daemon"
 )
 
@@ -27,16 +24,14 @@ var tempCmd = &cobra.Command{
 		if err := requireAuthFields(); err != nil {
 			return err
 		}
-		targetUserID, _ := cmd.Flags().GetString("target-user-id")
-		side, _ := cmd.Flags().GetString("side")
-		cl := client.New(viper.GetString("email"), viper.GetString("password"), viper.GetString("user_id"), viper.GetString("client_id"), viper.GetString("client_secret"))
-		targets, targeted, err := resolveCommandTargetValues(context.Background(), cl, targetUserID, side)
+		cl := configuredClient()
+		targets, targeted, err := resolveCommandTargets(cmd.Context(), cmd, cl)
 		if err != nil {
 			return err
 		}
 		if targeted {
 			for _, target := range targets {
-				if err := cl.SetTemperatureForUser(context.Background(), target.UserID, lvl); err != nil {
+				if err := cl.SetTemperatureForUser(cmd.Context(), target.UserID, lvl); err != nil {
 					return err
 				}
 			}
@@ -44,7 +39,7 @@ var tempCmd = &cobra.Command{
 			return nil
 		}
 
-		if err := cl.SetTemperatureForUser(context.Background(), "", lvl); err != nil {
+		if err := cl.SetTemperatureForUser(cmd.Context(), "", lvl); err != nil {
 			return err
 		}
 		fmt.Printf("temperature set (level %d)\n", lvl)
@@ -53,7 +48,7 @@ var tempCmd = &cobra.Command{
 }
 
 func init() {
-	addTargetingFlags(tempCmd, true)
+	addTargetingFlags(tempCmd)
 }
 
 // Move positional temperatures after -- while preserving option values, so pflag

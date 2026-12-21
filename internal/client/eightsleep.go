@@ -16,11 +16,7 @@ const (
 	defaultClientSecret = "f0954a3ed5763ba3d06834c73731a32f15f168f47d4f164751275def86db0c76"
 )
 
-// authURL and appAPIBaseURL are vars so tests can point them at local servers.
-var (
-	authURL       = "https://auth-api.8slp.net/v1/tokens"
-	appAPIBaseURL = "https://app-api.8slp.net/v1"
-)
+var authURL = "https://auth-api.8slp.net/v1/tokens"
 
 // Client represents Eight Sleep API client.
 type Client struct {

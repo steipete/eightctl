@@ -1,12 +1,8 @@
 package cmd
 
 import (
-	"context"
-
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
-
-	"github.com/steipete/eightctl/internal/client"
 )
 
 var sleepCmd = &cobra.Command{
@@ -36,8 +32,8 @@ var sleepDayCmd = &cobra.Command{
 				return err
 			}
 		}
-		cl := client.New(viper.GetString("email"), viper.GetString("password"), viper.GetString("user_id"), viper.GetString("client_id"), viper.GetString("client_secret"))
-		day, err := cl.GetSleepDay(context.Background(), date, tz)
+		cl := configuredClient()
+		day, err := cl.GetSleepDay(cmd.Context(), date, tz)
 		if err != nil {
 			return err
 		}

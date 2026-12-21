@@ -4,7 +4,6 @@ import (
 	"context"
 	"fmt"
 	"net/http"
-	"net/url"
 	"time"
 
 	"charm.land/log/v2"
@@ -42,13 +41,9 @@ func (c *Client) GetSleepDay(ctx context.Context, date string, timezone string) 
 	if err := c.requireUser(ctx); err != nil {
 		return nil, err
 	}
-	q := url.Values{}
-	q.Set("tz", resolveTZ(timezone))
+	q := trendQuery(resolveTZ(timezone))
 	q.Set("from", date)
 	q.Set("to", date)
-	q.Set("include-main", "false")
-	q.Set("include-all-sessions", "true")
-	q.Set("model-version", "v2")
 	path := fmt.Sprintf("/users/%s/trends", c.UserID)
 	var res struct {
 		Days []SleepDay `json:"days"`

@@ -27,7 +27,7 @@ func TestRequireAuthFieldsReportsAmbiguousAccounts(t *testing.T) {
 	}
 }
 
-func useTempKeyring(t *testing.T) func() {
+func useTempKeyring(t *testing.T) {
 	t.Helper()
 	tmp := t.TempDir()
 	opener := func() (keyring.Keyring, error) {
@@ -42,7 +42,6 @@ func useTempKeyring(t *testing.T) func() {
 	restoreFile := tokencache.SetOpenFileKeyringForTest(opener)
 	t.Cleanup(restore)
 	t.Cleanup(restoreFile)
-	return restore
 }
 
 func resetViper(t *testing.T) {

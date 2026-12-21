@@ -47,8 +47,8 @@ var awayStatusCmd = &cobra.Command{
 		if err := requireAuthFields(); err != nil {
 			return err
 		}
-		cl := client.New(viper.GetString("email"), viper.GetString("password"), viper.GetString("user_id"), viper.GetString("client_id"), viper.GetString("client_secret"))
-		return runAwayStatusWithClient(context.Background(), cmd, cl)
+		cl := configuredClient()
+		return runAwayStatusWithClient(cmd.Context(), cmd, cl)
 	},
 }
 
@@ -76,12 +76,6 @@ func runAwayStatusWithClient(ctx context.Context, cmd *cobra.Command, cl *client
 	if len(targets) == 0 {
 		return fmt.Errorf("no household users found")
 	}
-	for _, current := range targets {
-		if current.UserID == "" {
-			return fmt.Errorf("household user is missing a user ID")
-		}
-	}
-
 	rows := make([]map[string]any, 0, len(targets))
 	for _, current := range targets {
 		away, err := cl.GetAwayMode(ctx, current.UserID)
@@ -103,8 +97,8 @@ func runAway(cmd *cobra.Command, on bool) error {
 	if err := requireAuthFields(); err != nil {
 		return err
 	}
-	cl := client.New(viper.GetString("email"), viper.GetString("password"), viper.GetString("user_id"), viper.GetString("client_id"), viper.GetString("client_secret"))
-	return runAwayWithClient(context.Background(), cmd, cl, on)
+	cl := configuredClient()
+	return runAwayWithClient(cmd.Context(), cmd, cl, on)
 }
 
 func runAwayWithClient(ctx context.Context, cmd *cobra.Command, cl *client.Client, on bool) error {
@@ -134,11 +128,6 @@ func runAwayWithClient(ctx context.Context, cmd *cobra.Command, cl *client.Clien
 		}
 		if len(targets) == 0 {
 			return fmt.Errorf("no household users found")
-		}
-		for _, current := range targets {
-			if current.UserID == "" {
-				return fmt.Errorf("household user is missing a user ID")
-			}
 		}
 		for _, current := range targets {
 			if err := cl.SetAwayMode(ctx, current.UserID, on); err != nil {
@@ -172,9 +161,9 @@ func runAwayWithClient(ctx context.Context, cmd *cobra.Command, cl *client.Clien
 
 func init() {
 	awayCmd.PersistentFlags().Bool("both", false, "Apply to every household member")
-	addTargetingFlags(awayOnCmd, true)
-	addTargetingFlags(awayOffCmd, true)
-	addTargetingFlags(awayStatusCmd, true)
+	addTargetingFlags(awayOnCmd)
+	addTargetingFlags(awayOffCmd)
+	addTargetingFlags(awayStatusCmd)
 	awayCmd.AddCommand(awayOnCmd)
 	awayCmd.AddCommand(awayOffCmd)
 	awayCmd.AddCommand(awayStatusCmd)

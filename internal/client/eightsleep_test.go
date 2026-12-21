@@ -57,7 +57,7 @@ func TestRequireUserFilledAutomatically(t *testing.T) {
 	srv, c := mockServer(t)
 	defer srv.Close()
 
-	st, err := c.GetStatus(context.Background())
+	st, err := c.GetStatusForUser(context.Background(), "")
 	if err != nil {
 		t.Fatalf("status: %v", err)
 	}
@@ -206,11 +206,8 @@ func TestSetAwayMode(t *testing.T) {
 	srv := httptest.NewServer(mux)
 	defer srv.Close()
 
-	old := appAPIBaseURL
-	appAPIBaseURL = srv.URL
-	defer func() { appAPIBaseURL = old }()
-
 	c := New("e", "p", "uid-123", "", "")
+	c.AppURL = srv.URL
 	c.BaseURL = srv.URL
 	c.token = "t"
 	c.tokenExp = time.Now().Add(time.Hour)
@@ -223,7 +220,7 @@ func TestSetAwayMode(t *testing.T) {
 	if gotMethod != http.MethodPut {
 		t.Errorf("method = %q, want PUT", gotMethod)
 	}
-	if gotPath != "/users/uid-123/away-mode" {
+	if gotPath != "/v1/users/uid-123/away-mode" {
 		t.Errorf("path = %q, want /users/uid-123/away-mode", gotPath)
 	}
 	period, ok := gotBody["awayPeriod"].(map[string]any)
@@ -238,7 +235,7 @@ func TestSetAwayMode(t *testing.T) {
 	if err := c.SetAwayMode(context.Background(), "uid-456", false); err != nil {
 		t.Fatalf("SetAwayMode off: %v", err)
 	}
-	if gotPath != "/users/uid-456/away-mode" {
+	if gotPath != "/v1/users/uid-456/away-mode" {
 		t.Errorf("path = %q, want /users/uid-456/away-mode", gotPath)
 	}
 	period, ok = gotBody["awayPeriod"].(map[string]any)
@@ -247,37 +244,6 @@ func TestSetAwayMode(t *testing.T) {
 	}
 	if _, ok := period["end"]; !ok {
 		t.Error("deactivate should send awayPeriod.end")
-	}
-}
-
-func TestDeviceSides(t *testing.T) {
-	mux := http.NewServeMux()
-	mux.HandleFunc("/users/me", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		w.Write([]byte(`{"user":{"userId":"uid-123","currentDevice":{"id":"dev-1"}}}`))
-	})
-	mux.HandleFunc("/devices/dev-1", func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		w.Write([]byte(`{"result":{"leftUserId":"uid-left","rightUserId":"uid-right"}}`))
-	})
-	srv := httptest.NewServer(mux)
-	defer srv.Close()
-
-	c := New("e", "p", "", "", "")
-	c.BaseURL = srv.URL
-	c.token = "t"
-	c.tokenExp = time.Now().Add(time.Hour)
-	c.HTTP = srv.Client()
-
-	sides, err := c.Device().Sides(context.Background())
-	if err != nil {
-		t.Fatalf("Sides: %v", err)
-	}
-	if sides.LeftUserID != "uid-left" {
-		t.Errorf("LeftUserID = %q, want uid-left", sides.LeftUserID)
-	}
-	if sides.RightUserID != "uid-right" {
-		t.Errorf("RightUserID = %q, want uid-right", sides.RightUserID)
 	}
 }
 
@@ -431,11 +397,8 @@ func TestGetAwayMode(t *testing.T) {
 	srv := httptest.NewServer(mux)
 	defer srv.Close()
 
-	old := appAPIBaseURL
-	appAPIBaseURL = srv.URL
-	defer func() { appAPIBaseURL = old }()
-
 	c := New("e", "p", "uid-123", "", "")
+	c.AppURL = srv.URL
 	c.BaseURL = srv.URL
 	c.token = "t"
 	c.tokenExp = time.Now().Add(time.Hour)
@@ -448,7 +411,7 @@ func TestGetAwayMode(t *testing.T) {
 	if gotMethod != http.MethodGet {
 		t.Errorf("method = %q, want GET", gotMethod)
 	}
-	if gotPath != "/users/uid-123/away-mode" {
+	if gotPath != "/v1/users/uid-123/away-mode" {
 		t.Errorf("path = %q, want /users/uid-123/away-mode", gotPath)
 	}
 	if !away {
@@ -467,11 +430,8 @@ func TestGetAwayModeExplicitUser(t *testing.T) {
 	srv := httptest.NewServer(mux)
 	defer srv.Close()
 
-	old := appAPIBaseURL
-	appAPIBaseURL = srv.URL
-	defer func() { appAPIBaseURL = old }()
-
 	c := New("e", "p", "uid-123", "", "")
+	c.AppURL = srv.URL
 	c.BaseURL = srv.URL
 	c.token = "t"
 	c.tokenExp = time.Now().Add(time.Hour)
@@ -481,7 +441,7 @@ func TestGetAwayModeExplicitUser(t *testing.T) {
 	if err != nil {
 		t.Fatalf("GetAwayMode: %v", err)
 	}
-	if gotPath != "/users/other-uid/away-mode" {
+	if gotPath != "/v1/users/other-uid/away-mode" {
 		t.Errorf("path = %q, want /users/other-uid/away-mode", gotPath)
 	}
 	if away {
@@ -496,10 +456,9 @@ func TestGetAwayModeInvalidResponse(t *testing.T) {
 				w.Write([]byte(body))
 			}))
 			defer srv.Close()
-			old := appAPIBaseURL
-			appAPIBaseURL = srv.URL
-			defer func() { appAPIBaseURL = old }()
+
 			c := New("e", "p", "uid-123", "", "")
+			c.AppURL = srv.URL
 			c.token, c.tokenExp = "t", time.Now().Add(time.Hour)
 			if _, err := c.GetAwayMode(context.Background(), "uid-123"); err == nil {
 				t.Fatal("expected an error for missing or malformed away state")

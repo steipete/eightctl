@@ -12,7 +12,6 @@ import (
 	"github.com/spf13/viper"
 	"go.yaml.in/yaml/v3"
 
-	"github.com/steipete/eightctl/internal/client"
 	"github.com/steipete/eightctl/internal/daemon"
 )
 
@@ -43,10 +42,9 @@ var daemonCmd = &cobra.Command{
 		}
 		r := daemon.Runner{
 			Items:    items,
-			Client:   client.New(viper.GetString("email"), viper.GetString("password"), viper.GetString("user_id"), viper.GetString("client_id"), viper.GetString("client_secret")),
+			Client:   configuredClient(),
 			Timezone: loc,
 			DryRun:   viper.GetBool("dry-run"),
-			Sync:     viper.GetBool("sync-state"),
 			PIDFile:  defaultPIDFile(viper.GetString("pid-file")),
 		}
 		ctx, stop := signal.NotifyContext(cmd.Context(), syscall.SIGINT, syscall.SIGTERM)

@@ -11,22 +11,20 @@ type AutopilotActions struct{ c *Client }
 func (c *Client) Autopilot() *AutopilotActions { return &AutopilotActions{c: c} }
 
 func (a *AutopilotActions) Details(ctx context.Context) (any, error) {
-	if err := a.c.requireUser(ctx); err != nil {
-		return nil, err
-	}
-	u := fmt.Sprintf("%s/users/%s/autopilotDetails", appAPIBaseURL, a.c.UserID)
-	var res any
-	err := a.c.doURL(ctx, http.MethodGet, u, nil, &res)
-	return res, err
+	return a.read(ctx, "autopilotDetails")
 }
 
 func (a *AutopilotActions) History(ctx context.Context) (any, error) {
-	if err := a.c.requireUser(ctx); err != nil {
+	return a.read(ctx, "autopilot-history")
+}
+
+func (a *AutopilotActions) read(ctx context.Context, resource string) (any, error) {
+	if err := a.c.EnsureUserID(ctx); err != nil {
 		return nil, err
 	}
-	u := fmt.Sprintf("%s/users/%s/autopilot-history", appAPIBaseURL, a.c.UserID)
+	path := fmt.Sprintf("/v1/users/%s/%s", a.c.UserID, resource)
 	var res any
-	err := a.c.doURL(ctx, http.MethodGet, u, nil, &res)
+	err := a.c.doApp(ctx, http.MethodGet, path, nil, nil, &res)
 	return res, err
 }
 

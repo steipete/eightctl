@@ -13,10 +13,7 @@ func TestGetSmartScheduleMissing(t *testing.T) {
 	c, _, cleanup := newRecordingClient(t)
 	defer cleanup()
 
-	old := appAPIBaseURL
-	appAPIBaseURL = c.AppURL + "/missing"
-	defer func() { appAPIBaseURL = old }()
-
+	c.AppURL += "/missing"
 	got, err := c.GetSmartSchedule(context.Background())
 	if err != ErrNoSmartSchedule {
 		t.Fatalf("err = %v, want ErrNoSmartSchedule", err)
@@ -43,7 +40,7 @@ func TestClientConvenienceAndErrorBranches(t *testing.T) {
 	if err := c.SetTemperature(ctx, 101); err == nil {
 		t.Fatalf("expected invalid temperature error")
 	}
-	if _, err := c.GetStatus(ctx); err != nil {
+	if _, err := c.GetStatusForUser(ctx, ""); err != nil {
 		t.Fatalf("GetStatus: %v", err)
 	}
 }

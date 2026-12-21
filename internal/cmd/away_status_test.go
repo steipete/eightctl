@@ -27,6 +27,7 @@ func TestAwayStatus(t *testing.T) {
 	}{
 		{name: "left away collapse", device: `{"leftUserId":"uid-b","rightUserId":"uid-b","awaySides":{"leftUserId":"uid-a","rightUserId":"uid-b"}}`, wantUsers: "uid-b,uid-a"},
 		{name: "right away collapse", device: `{"leftUserId":"uid-a","rightUserId":"uid-a","awaySides":{"leftUserId":"uid-a","rightUserId":"uid-b"}}`, side: "right", wantUsers: "uid-b"},
+		{name: "away-only assignments retain left then right", device: `{"awaySides":{"rightUserId":"uid-b","leftUserId":"uid-a"}}`, wantUsers: "uid-a,uid-b"},
 		{name: "all away filtered lookup", device: `{"leftUserId":"uid-a","rightUserId":"uid-b"}`, both: true, wantUsers: "uid-a,uid-b"},
 		{name: "explicit user", device: `{"leftUserId":"uid-a","rightUserId":"uid-b"}`, userID: "uid-a", wantUsers: "uid-a"},
 		{name: "fields", device: `{"leftUserId":"uid-a","rightUserId":"uid-b"}`, fields: []string{"side", "away"}, wantUsers: "uid-a,uid-b"},
@@ -84,18 +85,10 @@ func TestAwayStatus(t *testing.T) {
 			if err := tokencache.Save(cl.Identity(), "fixture-token", time.Now().Add(time.Hour), "uid-a"); err != nil {
 				t.Fatal(err)
 			}
-			transport := srv.Client().Transport
-			cl.HTTP = &http.Client{Transport: awayRoundTripper(func(r *http.Request) (*http.Response, error) {
-				if r.URL.Host == "app-api.8slp.net" {
-					r = r.Clone(r.Context())
-					r.URL.Scheme = "http"
-					r.URL.Host = strings.TrimPrefix(srv.URL, "http://")
-				}
-				return transport.RoundTrip(r)
-			})}
+			cl.AppURL, cl.HTTP = srv.URL, srv.Client()
 			command := &cobra.Command{}
 			command.Flags().Bool("both", tc.both, "")
-			addTargetingFlags(command, true)
+			addTargetingFlags(command)
 			command.Flags().Set("side", tc.side)
 			command.Flags().Set("target-user-id", tc.userID)
 			out, err := captureAwayStatus(t, func() error { return runAwayStatusWithClient(context.Background(), command, cl) })

@@ -8,6 +8,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/spf13/cobra"
+
 	"github.com/steipete/eightctl/internal/client"
 	"github.com/steipete/eightctl/internal/tokencache"
 )
@@ -29,7 +31,9 @@ func TestInvalidHouseholdIdentityDoesNotFallBackToAuthenticatedUser(t *testing.T
 	if err := tokencache.Save(c.Identity(), "fixture", time.Now().Add(time.Hour), c.UserID); err != nil {
 		t.Fatal(err)
 	}
-	if _, _, err := resolveCommandTargetValues(t.Context(), c, "", ""); !errors.Is(err, client.ErrInvalidHouseholdUser) {
+	command := &cobra.Command{}
+	addTargetingFlags(command)
+	if _, _, err := resolveCommandTargets(t.Context(), command, c); !errors.Is(err, client.ErrInvalidHouseholdUser) {
 		t.Fatalf("control resolution: %v", err)
 	}
 	if _, _, err := defaultStatusRows(t.Context(), c, nil); !errors.Is(err, client.ErrInvalidHouseholdUser) {

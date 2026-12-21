@@ -6,52 +6,26 @@ import (
 	"net/http"
 )
 
-// DeviceSides holds the user IDs assigned to each side of the pod.
-type DeviceSides struct {
-	LeftUserID  string `json:"leftUserId"`
-	RightUserID string `json:"rightUserId"`
-}
-
 type DeviceActions struct{ c *Client }
 
 func (c *Client) Device() *DeviceActions { return &DeviceActions{c: c} }
 
-// Sides fetches the left/right user ID assignments from device info.
-func (d *DeviceActions) Sides(ctx context.Context) (*DeviceSides, error) {
+func (d *DeviceActions) read(ctx context.Context, suffix string) (any, error) {
 	id, err := d.c.EnsureDeviceID(ctx)
 	if err != nil {
 		return nil, err
 	}
-	path := fmt.Sprintf("/devices/%s", id)
-	var res struct {
-		Result DeviceSides `json:"result"`
-	}
-	if err := d.c.do(ctx, http.MethodGet, path, nil, nil, &res); err != nil {
-		return nil, err
-	}
-	return &res.Result, nil
+	var res any
+	err = d.c.do(ctx, http.MethodGet, "/devices/"+id+suffix, nil, nil, &res)
+	return res, err
 }
 
 func (d *DeviceActions) Info(ctx context.Context) (any, error) {
-	id, err := d.c.EnsureDeviceID(ctx)
-	if err != nil {
-		return nil, err
-	}
-	path := fmt.Sprintf("/devices/%s", id)
-	var res any
-	err = d.c.do(ctx, http.MethodGet, path, nil, nil, &res)
-	return res, err
+	return d.read(ctx, "")
 }
 
 func (d *DeviceActions) Peripherals(ctx context.Context) (any, error) {
-	id, err := d.c.EnsureDeviceID(ctx)
-	if err != nil {
-		return nil, err
-	}
-	path := fmt.Sprintf("/devices/%s/peripherals", id)
-	var res any
-	err = d.c.do(ctx, http.MethodGet, path, nil, nil, &res)
-	return res, err
+	return d.read(ctx, "/peripherals")
 }
 
 func (d *DeviceActions) Owner(ctx context.Context) (any, error) {
@@ -80,45 +54,17 @@ func (d *DeviceActions) Owner(ctx context.Context) (any, error) {
 }
 
 func (d *DeviceActions) Warranty(ctx context.Context) (any, error) {
-	id, err := d.c.EnsureDeviceID(ctx)
-	if err != nil {
-		return nil, err
-	}
-	path := fmt.Sprintf("/devices/%s/warranty", id)
-	var res any
-	err = d.c.do(ctx, http.MethodGet, path, nil, nil, &res)
-	return res, err
+	return d.read(ctx, "/warranty")
 }
 
 func (d *DeviceActions) Online(ctx context.Context) (any, error) {
-	id, err := d.c.EnsureDeviceID(ctx)
-	if err != nil {
-		return nil, err
-	}
-	path := fmt.Sprintf("/devices/%s/online", id)
-	var res any
-	err = d.c.do(ctx, http.MethodGet, path, nil, nil, &res)
-	return res, err
+	return d.read(ctx, "/online")
 }
 
 func (d *DeviceActions) PrimingTasks(ctx context.Context) (any, error) {
-	id, err := d.c.EnsureDeviceID(ctx)
-	if err != nil {
-		return nil, err
-	}
-	path := fmt.Sprintf("/devices/%s/priming/tasks", id)
-	var res any
-	err = d.c.do(ctx, http.MethodGet, path, nil, nil, &res)
-	return res, err
+	return d.read(ctx, "/priming/tasks")
 }
 
 func (d *DeviceActions) PrimingSchedule(ctx context.Context) (any, error) {
-	id, err := d.c.EnsureDeviceID(ctx)
-	if err != nil {
-		return nil, err
-	}
-	path := fmt.Sprintf("/devices/%s/priming/schedule", id)
-	var res any
-	err = d.c.do(ctx, http.MethodGet, path, nil, nil, &res)
-	return res, err
+	return d.read(ctx, "/priming/schedule")
 }

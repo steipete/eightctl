@@ -12,42 +12,24 @@ import (
 var autopilotCmd = &cobra.Command{Use: "autopilot", Short: "Autopilot settings"}
 
 var (
-	autopilotDetailsCmd = simpleAutopilot("details", func(cl *client.Client, ctx context.Context) (any, error) { return cl.Autopilot().Details(ctx) })
-	autopilotHistoryCmd = simpleAutopilot("history", func(cl *client.Client, ctx context.Context) (any, error) { return cl.Autopilot().History(ctx) })
-	autopilotRecapCmd   = simpleAutopilot("recap", func(cl *client.Client, ctx context.Context) (any, error) { return cl.Autopilot().Recap(ctx) })
+	autopilotDetailsCmd = readCommand("details", func(cl *client.Client, ctx context.Context) (any, error) { return cl.Autopilot().Details(ctx) })
+	autopilotHistoryCmd = readCommand("history", func(cl *client.Client, ctx context.Context) (any, error) { return cl.Autopilot().History(ctx) })
+	autopilotRecapCmd   = readCommand("recap", func(cl *client.Client, ctx context.Context) (any, error) { return cl.Autopilot().Recap(ctx) })
 )
 
 var autopilotLevelCmd = &cobra.Command{Use: "level-suggestions", RunE: func(cmd *cobra.Command, args []string) error {
 	if err := requireAuthFields(); err != nil {
 		return err
 	}
-	enabled := viper.GetBool("enabled")
-	cl := client.New(viper.GetString("email"), viper.GetString("password"), viper.GetString("user_id"), viper.GetString("client_id"), viper.GetString("client_secret"))
-	return cl.Autopilot().SetLevelSuggestions(context.Background(), enabled)
+	return configuredClient().Autopilot().SetLevelSuggestions(cmd.Context(), viper.GetBool("enabled"))
 }}
 
 var autopilotSnoreCmd = &cobra.Command{Use: "snore-mitigation", RunE: func(cmd *cobra.Command, args []string) error {
 	if err := requireAuthFields(); err != nil {
 		return err
 	}
-	enabled := viper.GetBool("enabled")
-	cl := client.New(viper.GetString("email"), viper.GetString("password"), viper.GetString("user_id"), viper.GetString("client_id"), viper.GetString("client_secret"))
-	return cl.Autopilot().SetSnoreMitigation(context.Background(), enabled)
+	return configuredClient().Autopilot().SetSnoreMitigation(cmd.Context(), viper.GetBool("enabled"))
 }}
-
-func simpleAutopilot(name string, fn func(*client.Client, context.Context) (any, error)) *cobra.Command {
-	return &cobra.Command{Use: name, RunE: func(cmd *cobra.Command, args []string) error {
-		if err := requireAuthFields(); err != nil {
-			return err
-		}
-		cl := client.New(viper.GetString("email"), viper.GetString("password"), viper.GetString("user_id"), viper.GetString("client_id"), viper.GetString("client_secret"))
-		res, err := fn(cl, context.Background())
-		if err != nil {
-			return err
-		}
-		return printRows([]string{name}, []map[string]any{{name: res}})
-	}}
-}
 
 func init() {
 	autopilotLevelCmd.Flags().Bool("enabled", true, "enable or disable")

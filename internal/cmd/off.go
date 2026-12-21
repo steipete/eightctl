@@ -9,5 +9,5 @@ var offCmd = &cobra.Command{
 }
 
 func init() {
-	addTargetingFlags(offCmd, true)
+	addTargetingFlags(offCmd)
 }

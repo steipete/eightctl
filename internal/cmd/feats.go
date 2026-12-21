@@ -1,12 +1,7 @@
 package cmd
 
 import (
-	"context"
-
 	"github.com/spf13/cobra"
-	"github.com/spf13/viper"
-
-	"github.com/steipete/eightctl/internal/client"
 )
 
 var featsCmd = &cobra.Command{
@@ -16,8 +11,8 @@ var featsCmd = &cobra.Command{
 		if err := requireAuthFields(); err != nil {
 			return err
 		}
-		cl := client.New(viper.GetString("email"), viper.GetString("password"), viper.GetString("user_id"), viper.GetString("client_id"), viper.GetString("client_secret"))
-		feats, err := cl.ReleaseFeatures(context.Background())
+		cl := configuredClient()
+		feats, err := cl.ReleaseFeatures(cmd.Context())
 		if err != nil {
 			return err
 		}

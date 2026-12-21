@@ -60,11 +60,8 @@ func (t *TempModes) TempEvents(ctx context.Context, from, to string, out any) er
 		}
 		q.Set("to", to)
 	}
-	u := fmt.Sprintf("%s/users/%s/temp-events", appAPIBaseURL, t.c.UserID)
-	if enc := q.Encode(); enc != "" {
-		u += "?" + enc
-	}
-	return t.c.doURL(ctx, http.MethodGet, u, nil, out)
+	path := fmt.Sprintf("/v1/users/%s/temp-events", t.c.UserID)
+	return t.c.doApp(ctx, http.MethodGet, path, q, nil, out)
 }
 
 func (t *TempModes) simplePost(ctx context.Context, suffix string) error {

@@ -1,14 +1,11 @@
 package cmd
 
 import (
-	"context"
 	"fmt"
 	"time"
 
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
-
-	"github.com/steipete/eightctl/internal/client"
 )
 
 var sleepRangeCmd = &cobra.Command{
@@ -18,18 +15,14 @@ var sleepRangeCmd = &cobra.Command{
 		if err := requireAuthFields(); err != nil {
 			return err
 		}
-		from, err := cmd.Flags().GetString("from")
-		if err != nil {
-			return err
-		}
-		to, err := cmd.Flags().GetString("to")
+		from, to, err := dateRangeFlags(cmd)
 		if err != nil {
 			return err
 		}
 		if from == "" || to == "" {
 			return fmt.Errorf("--from and --to are required")
 		}
-		layout := "2006-01-02"
+		const layout = time.DateOnly
 		start, err := time.Parse(layout, from)
 		if err != nil {
 			return err
@@ -45,10 +38,10 @@ var sleepRangeCmd = &cobra.Command{
 		if err != nil {
 			return err
 		}
-		cl := client.New(viper.GetString("email"), viper.GetString("password"), viper.GetString("user_id"), viper.GetString("client_id"), viper.GetString("client_secret"))
+		cl := configuredClient()
 		rows := []map[string]any{}
 		for d := start; !d.After(end); d = d.Add(24 * time.Hour) {
-			day, err := cl.GetSleepDay(context.Background(), d.Format(layout), tz)
+			day, err := cl.GetSleepDay(cmd.Context(), d.Format(layout), tz)
 			if err != nil {
 				return err
 			}

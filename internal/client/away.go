@@ -19,14 +19,13 @@ func (c *Client) SetAwayMode(ctx context.Context, userID string, away bool) erro
 		userID = c.UserID
 	}
 	ts := time.Now().UTC().Add(-24 * time.Hour).Format("2006-01-02T15:04:05.000Z")
-	var payload map[string]any
+	field := "end"
 	if away {
-		payload = map[string]any{"awayPeriod": map[string]string{"start": ts}}
-	} else {
-		payload = map[string]any{"awayPeriod": map[string]string{"end": ts}}
+		field = "start"
 	}
-	u := fmt.Sprintf("%s/users/%s/away-mode", appAPIBaseURL, userID)
-	return c.doURL(ctx, http.MethodPut, u, payload, nil)
+	payload := map[string]any{"awayPeriod": map[string]string{field: ts}}
+	path := fmt.Sprintf("/v1/users/%s/away-mode", userID)
+	return c.doApp(ctx, http.MethodPut, path, nil, payload, nil)
 }
 
 // GetAwayMode reports whether away mode is currently active for a user.
@@ -43,8 +42,8 @@ func (c *Client) GetAwayMode(ctx context.Context, userID string) (bool, error) {
 	var res struct {
 		IsAway *bool `json:"isAway"`
 	}
-	u := fmt.Sprintf("%s/users/%s/away-mode", appAPIBaseURL, userID)
-	if err := c.doURL(ctx, http.MethodGet, u, nil, &res); err != nil {
+	path := fmt.Sprintf("/v1/users/%s/away-mode", userID)
+	if err := c.doApp(ctx, http.MethodGet, path, nil, nil, &res); err != nil {
 		return false, err
 	}
 	if res.IsAway == nil {

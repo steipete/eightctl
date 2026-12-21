@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
 	"net/http"
 	"net/url"
 	"slices"
@@ -65,8 +66,9 @@ func (c *Client) HouseholdUserTargets(ctx context.Context) ([]HouseholdUserTarge
 		deviceRes.Result.LeftUserID,
 		deviceRes.Result.RightUserID,
 	)
-	for _, awayUserID := range deviceRes.Result.AwaySides {
-		userIDs = appendUniqueString(userIDs, awayUserID)
+	// Keep the normal left/right order when only awaySides supplies IDs.
+	for _, key := range slices.Sorted(maps.Keys(deviceRes.Result.AwaySides)) {
+		userIDs = appendUniqueString(userIDs, deviceRes.Result.AwaySides[key])
 	}
 	targets := make([]HouseholdUserTarget, 0, len(userIDs))
 	for _, userID := range userIDs {

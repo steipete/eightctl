@@ -169,7 +169,7 @@ func TestClientCoreActionEndpoints(t *testing.T) {
 				_, err := c.Autopilot().Details(ctx)
 				return err
 			},
-			want: recordedRequest{Method: http.MethodGet, Path: "/users/uid/autopilotDetails"},
+			want: recordedRequest{Method: http.MethodGet, Path: "/v1/users/uid/autopilotDetails"},
 		},
 		{
 			name: "AutopilotHistory",
@@ -177,7 +177,7 @@ func TestClientCoreActionEndpoints(t *testing.T) {
 				_, err := c.Autopilot().History(ctx)
 				return err
 			},
-			want: recordedRequest{Method: http.MethodGet, Path: "/users/uid/autopilot-history"},
+			want: recordedRequest{Method: http.MethodGet, Path: "/v1/users/uid/autopilot-history"},
 		},
 		{
 			name: "AutopilotRecap",

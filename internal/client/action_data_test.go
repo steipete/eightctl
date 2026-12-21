@@ -38,7 +38,7 @@ func TestClientDataActionEndpoints(t *testing.T) {
 				_, err := c.GetSmartSchedule(ctx)
 				return err
 			},
-			want: recordedRequest{Method: http.MethodGet, Path: "/users/uid/temperature"},
+			want: recordedRequest{Method: http.MethodGet, Path: "/v1/users/uid/temperature"},
 		},
 		{
 			name: "TempModeNapActivate",
@@ -97,7 +97,7 @@ func TestClientDataActionEndpoints(t *testing.T) {
 				var out any
 				return c.TempModes().TempEvents(ctx, "2026-04-01", "2026-04-02", &out)
 			},
-			want:      recordedRequest{Method: http.MethodGet, Path: "/users/uid/temp-events"},
+			want:      recordedRequest{Method: http.MethodGet, Path: "/v1/users/uid/temp-events"},
 			wantQuery: map[string]string{"from": "2026-04-01T00:00:00Z", "to": "2026-04-02T23:59:59Z"},
 		},
 		{
@@ -106,7 +106,7 @@ func TestClientDataActionEndpoints(t *testing.T) {
 				var out any
 				return c.TempModes().TempEvents(ctx, "2026-04-01T04:00:00Z", "2026-04-02T12:00:00Z", &out)
 			},
-			want:      recordedRequest{Method: http.MethodGet, Path: "/users/uid/temp-events"},
+			want:      recordedRequest{Method: http.MethodGet, Path: "/v1/users/uid/temp-events"},
 			wantQuery: map[string]string{"from": "2026-04-01T04:00:00Z", "to": "2026-04-02T12:00:00Z"},
 		},
 		{
