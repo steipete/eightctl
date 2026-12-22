@@ -6,6 +6,10 @@ The first tagged release is 0.2.0; the 0.1.0 section reconstructs earlier projec
 
 ## Unreleased
 
+## 0.3.1 - 2026-12-22
+
+**Highlights:** An empty selector could change both sides of the bed instead of one. eightctl now rejects it before contacting the Pod.
+
 - Reject blank or missing selectors before they can target the entire household, the default account, or an unintended date range. Require IDs for alarm actions, intervals and travel lookups, and a name for base presets.
 - Refresh terminal rendering dependencies, Go support libraries and GoReleaser.
 
