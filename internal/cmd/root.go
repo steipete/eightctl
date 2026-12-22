@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"slices"
 	"strings"
 
 	"charm.land/log/v2"
@@ -17,8 +18,15 @@ import (
 
 var (
 	rootCmd = &cobra.Command{
-		Use:     "eightctl",
-		Short:   "Control your Eight Sleep Pod from the terminal",
+		Use:   "eightctl",
+		Short: "Control your Eight Sleep Pod from the terminal",
+		Args:  cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			if cmd.Flags().NFlag() != 0 {
+				return fmt.Errorf("expected a command after global options")
+			}
+			return cmd.Help()
+		},
 		Version: Version,
 	}
 	logger = log.New(os.Stderr)
@@ -26,9 +34,19 @@ var (
 
 // Execute is the entry point for main.
 func Execute() {
-	if err := rootCmd.Execute(); err != nil {
+	if err := execute(os.Args[1:]); err != nil {
 		log.Fatal(err)
 	}
+}
+
+func execute(args []string) error {
+	if cmd, _, err := rootCmd.Find(slices.Clone(args)); err == nil {
+		if err := validateOptions(cmd, args); err != nil {
+			return err
+		}
+	}
+	rootCmd.SetArgs(args)
+	return rootCmd.Execute()
 }
 
 func init() {
@@ -40,6 +58,18 @@ func init() {
 			if help, _ := cmd.Flags().GetBool("help"); help {
 				return nil
 			}
+		}
+		if cmd.Flags().Changed("fields") {
+			fields, err := cmd.Flags().GetStringSlice("fields")
+			if err != nil {
+				return err
+			}
+			if len(fields) == 0 || slices.ContainsFunc(fields, func(name string) bool { return strings.TrimSpace(name) == "" }) {
+				return fmt.Errorf("--fields requires non-empty field names")
+			}
+		}
+		if cmd == rootCmd {
+			return nil
 		}
 		// A flag name belongs to the executing command, not its last registered sibling.
 		if err := viper.BindPFlags(cmd.LocalNonPersistentFlags()); err != nil {

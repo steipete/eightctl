@@ -143,9 +143,13 @@ func travelPlanFields(cmd *cobra.Command) map[string]any {
 
 func init() {
 	travelPlansCmd.Flags().String("trip", "", "trip id")
+	_ = travelPlansCmd.MarkFlagRequired("trip")
 	travelTasksCmd.Flags().String("plan", "", "plan id")
+	_ = travelTasksCmd.MarkFlagRequired("plan")
 	travelAirportCmd.Flags().String("query", "", "airport query")
+	_ = travelAirportCmd.MarkFlagRequired("query")
 	travelFlightCmd.Flags().String("flight", "", "flight number")
+	_ = travelFlightCmd.MarkFlagRequired("flight")
 	travelCreateTripCmd.Flags().String("destination", "", "destination")
 	travelCreateTripCmd.Flags().String("start-date", "", "start date")
 	travelCreateTripCmd.Flags().String("end-date", "", "end date")

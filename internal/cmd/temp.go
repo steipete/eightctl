@@ -67,7 +67,10 @@ func parseTemperatureFlags(cmd *cobra.Command, args []string) error {
 			options = append(options, arg)
 			if name, _, hasValue := strings.Cut(strings.TrimPrefix(arg, "--"), "="); strings.HasPrefix(arg, "--") && !hasValue {
 				flag := cmd.Flags().Lookup(name)
-				if flag != nil && flag.NoOptDefVal == "" && i+1 < len(args) {
+				if flag != nil && flag.NoOptDefVal == "" {
+					if i+1 == len(args) {
+						return fmt.Errorf("%s requires a value", arg)
+					}
 					i++
 					options = append(options, args[i])
 				}
