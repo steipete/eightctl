@@ -6,6 +6,9 @@ The first tagged release is 0.2.0; the 0.1.0 section reconstructs earlier projec
 
 ## Unreleased
 
+- Reject blank or missing selectors before they can target the entire household, the default account, or an unintended date range. Require IDs for alarm actions, intervals and travel lookups, and a name for base presets.
+- Refresh terminal rendering dependencies, Go support libraries and GoReleaser.
+
 ## 0.3.0 - 2026-12-21
 
 **Highlights:** Restore temperature events and Autopilot details and history, stabilize away-mode results, and include Go 1.27.5 security fixes.

@@ -69,8 +69,8 @@ func ianaFromPlatform(goos string) string {
 
 func extractZoneinfoSuffix(path string) string {
 	const marker = "zoneinfo/"
-	if idx := strings.Index(path, marker); idx >= 0 {
-		return path[idx+len(marker):]
+	if _, zone, ok := strings.Cut(path, marker); ok {
+		return zone
 	}
 	return ""
 }

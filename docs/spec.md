@@ -17,6 +17,8 @@ Eight Sleep Pod power/control + data-export CLI, written in Go. Targets macOS/Li
 - Permissions check warns if config is more permissive than `0600`.
 
 ## CLI Surface (implemented)
+Explicit string selectors and field lists need nonblank values. Missing target IDs for alarm actions, metric intervals, travel lookups, and base presets are errors. Omit optional flags to request their documented defaults.
+
 Core: `on`, `off`, `temp <level>`, `status`, `whoami`, `logout`, `version`.
 
 `logout` removes the selected identity's local cached token from reachable stores; it does not revoke tokens at the service. Deletion failures from a reachable store produce a nonzero exit status, including after partial cleanup. An unavailable backend is tolerated if another opens; if neither opens, logout fails.
@@ -42,7 +44,7 @@ Audio:
 - `audio favorites list|add|remove`
 
 Adjustable base:
-- `base info|angle|presets|preset-run|test`
+- `base info|angle|presets|test`, `base preset-run --name NAME`
 
 Device & maintenance:
 - `device info|peripherals|owner|warranty|online|priming-tasks|priming-schedule`
@@ -60,7 +62,7 @@ Autopilot:
 
 Travel:
 - `travel trips|create-trip|delete-trip`
-- `travel plans|create-plan|update-plan`
+- `travel plans --trip ID`, `travel create-plan --trip ID`, `travel update-plan --plan ID`
 - `travel tasks --plan`
 - `travel airport-search --query`
 - `travel flight-status --flight`

@@ -54,6 +54,7 @@ func init() {
 	metricsTrendsCmd.Flags().String("from", "", "from date YYYY-MM-DD")
 	metricsTrendsCmd.Flags().String("to", "", "to date YYYY-MM-DD")
 	metricsIntervalsCmd.Flags().String("id", "", "session id")
+	_ = metricsIntervalsCmd.MarkFlagRequired("id")
 
 	metricsCmd.AddCommand(metricsTrendsCmd, metricsIntervalsCmd)
 }

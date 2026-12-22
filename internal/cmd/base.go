@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
@@ -26,10 +27,13 @@ var baseAngleCmd = &cobra.Command{Use: "angle", RunE: func(cmd *cobra.Command, a
 var basePresetsCmd = readCommand("presets", func(cl *client.Client, ctx context.Context) (any, error) { return cl.Base().Presets(ctx) })
 
 var basePresetRunCmd = &cobra.Command{Use: "preset-run", RunE: func(cmd *cobra.Command, args []string) error {
+	name := viper.GetString("name")
+	if name == "" {
+		return fmt.Errorf("--name required")
+	}
 	if err := requireAuthFields(); err != nil {
 		return err
 	}
-	name := viper.GetString("name")
 	cl := configuredClient()
 	return cl.Base().RunPreset(cmd.Context(), name)
 }}

@@ -3,6 +3,7 @@ package cmd
 import (
 	"context"
 	"fmt"
+	"strings"
 
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
@@ -90,10 +91,17 @@ var alarmCreateCmd = &cobra.Command{
 	},
 }
 
+func requireAlarmID(cmd *cobra.Command, args []string) error {
+	if len(args) != 1 || strings.TrimSpace(args[0]) == "" {
+		return fmt.Errorf("%s requires one non-empty alarm ID", cmd.CommandPath())
+	}
+	return nil
+}
+
 var alarmUpdateCmd = &cobra.Command{
 	Use:   "update <id>",
 	Short: "Update an alarm",
-	Args:  cobra.ExactArgs(1),
+	Args:  requireAlarmID,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		if err := requireAuthFields(); err != nil {
 			return err
@@ -129,7 +137,7 @@ var alarmUpdateCmd = &cobra.Command{
 var alarmDeleteCmd = &cobra.Command{
 	Use:   "delete <id>",
 	Short: "Delete an alarm",
-	Args:  cobra.ExactArgs(1),
+	Args:  requireAlarmID,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		if err := requireAuthFields(); err != nil {
 			return err
@@ -155,7 +163,7 @@ func init() {
 	alarmCmd.AddCommand(alarmListCmd, alarmCreateCmd, alarmUpdateCmd, alarmDeleteCmd, alarmSnoozeCmd, alarmDismissCmd, alarmDismissAllCmd, alarmVibeCmd)
 }
 
-var alarmSnoozeCmd = &cobra.Command{Use: "snooze <id>", Args: cobra.ExactArgs(1), RunE: func(cmd *cobra.Command, args []string) error {
+var alarmSnoozeCmd = &cobra.Command{Use: "snooze <id>", Args: requireAlarmID, RunE: func(cmd *cobra.Command, args []string) error {
 	if err := requireAuthFields(); err != nil {
 		return err
 	}
@@ -163,7 +171,7 @@ var alarmSnoozeCmd = &cobra.Command{Use: "snooze <id>", Args: cobra.ExactArgs(1)
 	return cl.Alarms().Snooze(cmd.Context(), args[0])
 }}
 
-var alarmDismissCmd = &cobra.Command{Use: "dismiss <id>", Args: cobra.ExactArgs(1), RunE: func(cmd *cobra.Command, args []string) error {
+var alarmDismissCmd = &cobra.Command{Use: "dismiss <id>", Args: requireAlarmID, RunE: func(cmd *cobra.Command, args []string) error {
 	if err := requireAuthFields(); err != nil {
 		return err
 	}
